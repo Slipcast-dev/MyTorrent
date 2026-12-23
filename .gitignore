@@ -1,0 +1,14 @@
+.DS_Store
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+build/
+.build/
+.swiftpm/
+CoreRust/target/
+Frameworks/
+Документация/
+*.ipa
+*.dSYM.zip
+*.dSYM

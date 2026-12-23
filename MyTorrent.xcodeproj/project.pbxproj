@@ -1,0 +1,360 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		10A13BC0824EE971F4D517A7 /* MyTorrent/UI/MainHorizontalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C59ABC968CA990E29F4A13 /* MyTorrent/UI/MainHorizontalView.swift */; };
+		1D8627E52EEFEB5345498868 /* MyTorrent/Core/TorrentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F439C13A062A14CB821A15 /* MyTorrent/Core/TorrentEngine.swift */; };
+		203E5AB88A1329A843A329E9 /* MyTorrent/Resources/Icons/AppIcon76x76@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B35918B46DCA88D4B7C22D8 /* MyTorrent/Resources/Icons/AppIcon76x76@2x~ipad.png */; };
+		59614AC4DC73CCA4FB6D3059 /* MyTorrent/Core/Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30B3A11ADFBB8E1C9AE37E0 /* MyTorrent/Core/Localization.swift */; };
+		638759F1D6F7E1C91BBD52CF /* MyTorrent/Core/NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 831FE485097A50F3AECEF1C2 /* MyTorrent/Core/NotificationManager.swift */; };
+		866662AEE3609F2E9028829F /* MyTorrent/UI/BrandLogoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807F194139598D068D8352DE /* MyTorrent/UI/BrandLogoView.swift */; };
+		896CA725E0E8E099FAE56240 /* MyTorrent/Core/StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7511672E3A1BC48D43341EBF /* MyTorrent/Core/StorageManager.swift */; };
+		9EF24E7A4B789755351930BA /* MyTorrent/UI/TorrentRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CB0FFDFA5FA727C5D4D82F2 /* MyTorrent/UI/TorrentRowView.swift */; };
+		AAA5546B06538773C6E0DFF5 /* MyTorrent/Core/NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6CFC92C59B6B222B6D67B1 /* MyTorrent/Core/NetworkMonitor.swift */; };
+		AB2716AEF29C30EE24401AD9 /* MyTorrent/Resources/Icons/AppIcon60x60@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 259096AA9C5F9270FB521E0C /* MyTorrent/Resources/Icons/AppIcon60x60@2x.png */; };
+		AE9CF373CF4B38CA6821C5D5 /* Frameworks/MyTorrentCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 164D77A52B59B6DBF1D97AD9 /* Frameworks/MyTorrentCore.xcframework */; };
+		C59A956B7868A1223BA0781C /* MyTorrent/Core/TorrentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC2F9251EC84CDBE2D4CF12 /* MyTorrent/Core/TorrentModels.swift */; };
+		C804CFAA4827B1BE44B79DB5 /* MyTorrent/UI/SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C985B0B466F54DE9B491BF2B /* MyTorrent/UI/SettingsSheetView.swift */; };
+		CD715E36579704D594E6EE87 /* MyTorrent/Core/AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B855B9DEBDD9BD8E97F319B1 /* MyTorrent/Core/AppSettings.swift */; };
+		D239B1E84012E47C625DB2EB /* MyTorrent/App/MyTorrentApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFFAE30DE0F30A571A797032 /* MyTorrent/App/MyTorrentApp.swift */; };
+		DAB9ED8D66B6CCF90B4059A1 /* MyTorrent/Resources/Icons/AppIcon83.5x83.5@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = C9D9A549D17979E7649B5A50 /* MyTorrent/Resources/Icons/AppIcon83.5x83.5@2x~ipad.png */; };
+		DFFABB47603533E06B1F1A1C /* MyTorrent/UI/TorrentInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6074222EDB0BBF018E3330C /* MyTorrent/UI/TorrentInspectorView.swift */; };
+		FFD391FF5EF62C55F5C7DAF5 /* MyTorrent/UI/AddTorrentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA6CE962FED5141F4ED39D6 /* MyTorrent/UI/AddTorrentSheet.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0B35918B46DCA88D4B7C22D8 /* MyTorrent/Resources/Icons/AppIcon76x76@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "MyTorrent/Resources/Icons/AppIcon76x76@2x~ipad.png"; sourceTree = "<group>"; };
+		164D77A52B59B6DBF1D97AD9 /* Frameworks/MyTorrentCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Frameworks/MyTorrentCore.xcframework; sourceTree = "<group>"; };
+		259096AA9C5F9270FB521E0C /* MyTorrent/Resources/Icons/AppIcon60x60@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "MyTorrent/Resources/Icons/AppIcon60x60@2x.png"; sourceTree = "<group>"; };
+		2CB0FFDFA5FA727C5D4D82F2 /* MyTorrent/UI/TorrentRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/UI/TorrentRowView.swift; sourceTree = "<group>"; };
+		49D0F6D8FF23B64638DC20C1 /* MyTorrent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyTorrent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4AA6CE962FED5141F4ED39D6 /* MyTorrent/UI/AddTorrentSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/UI/AddTorrentSheet.swift; sourceTree = "<group>"; };
+		7511672E3A1BC48D43341EBF /* MyTorrent/Core/StorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/Core/StorageManager.swift; sourceTree = "<group>"; };
+		807F194139598D068D8352DE /* MyTorrent/UI/BrandLogoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/UI/BrandLogoView.swift; sourceTree = "<group>"; };
+		82C59ABC968CA990E29F4A13 /* MyTorrent/UI/MainHorizontalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/UI/MainHorizontalView.swift; sourceTree = "<group>"; };
+		831FE485097A50F3AECEF1C2 /* MyTorrent/Core/NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/Core/NotificationManager.swift; sourceTree = "<group>"; };
+		8CCEA95BCDDC5A259A9A9CE4 /* MyTorrent/App/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MyTorrent/App/Info.plist; sourceTree = "<group>"; };
+		9DC2F9251EC84CDBE2D4CF12 /* MyTorrent/Core/TorrentModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/Core/TorrentModels.swift; sourceTree = "<group>"; };
+		B30B3A11ADFBB8E1C9AE37E0 /* MyTorrent/Core/Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/Core/Localization.swift; sourceTree = "<group>"; };
+		B855B9DEBDD9BD8E97F319B1 /* MyTorrent/Core/AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/Core/AppSettings.swift; sourceTree = "<group>"; };
+		BFFAE30DE0F30A571A797032 /* MyTorrent/App/MyTorrentApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/App/MyTorrentApp.swift; sourceTree = "<group>"; };
+		C6074222EDB0BBF018E3330C /* MyTorrent/UI/TorrentInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/UI/TorrentInspectorView.swift; sourceTree = "<group>"; };
+		C985B0B466F54DE9B491BF2B /* MyTorrent/UI/SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/UI/SettingsSheetView.swift; sourceTree = "<group>"; };
+		C9D9A549D17979E7649B5A50 /* MyTorrent/Resources/Icons/AppIcon83.5x83.5@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "MyTorrent/Resources/Icons/AppIcon83.5x83.5@2x~ipad.png"; sourceTree = "<group>"; };
+		DB6CFC92C59B6B222B6D67B1 /* MyTorrent/Core/NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/Core/NetworkMonitor.swift; sourceTree = "<group>"; };
+		F7F439C13A062A14CB821A15 /* MyTorrent/Core/TorrentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTorrent/Core/TorrentEngine.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C448FB86A22E5B7F468F9341 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE9CF373CF4B38CA6821C5D5 /* Frameworks/MyTorrentCore.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A85897F1A32FE9B91C081CD = {
+			isa = PBXGroup;
+			children = (
+				4E681053F164A5B715102D9D /* MyTorrent */,
+				C0976A34645B1F1D1480C9D8 /* Frameworks */,
+				B88D7E26791946AEFDCC8BB7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4E681053F164A5B715102D9D /* MyTorrent */ = {
+			isa = PBXGroup;
+			children = (
+				77C037C483DC6B00C463C5F9 /* App */,
+				7E63FB79D8432E92B2BF05B7 /* Core */,
+				D0485BCE7F6F97A6DEF0E768 /* UI */,
+				B642DCC00EC1A184662227C2 /* Resources */,
+			);
+			name = MyTorrent;
+			sourceTree = "<group>";
+		};
+		77C037C483DC6B00C463C5F9 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				8CCEA95BCDDC5A259A9A9CE4 /* MyTorrent/App/Info.plist */,
+				BFFAE30DE0F30A571A797032 /* MyTorrent/App/MyTorrentApp.swift */,
+			);
+			name = App;
+			sourceTree = "<group>";
+		};
+		7E63FB79D8432E92B2BF05B7 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				B855B9DEBDD9BD8E97F319B1 /* MyTorrent/Core/AppSettings.swift */,
+				B30B3A11ADFBB8E1C9AE37E0 /* MyTorrent/Core/Localization.swift */,
+				7511672E3A1BC48D43341EBF /* MyTorrent/Core/StorageManager.swift */,
+				DB6CFC92C59B6B222B6D67B1 /* MyTorrent/Core/NetworkMonitor.swift */,
+				831FE485097A50F3AECEF1C2 /* MyTorrent/Core/NotificationManager.swift */,
+				9DC2F9251EC84CDBE2D4CF12 /* MyTorrent/Core/TorrentModels.swift */,
+				F7F439C13A062A14CB821A15 /* MyTorrent/Core/TorrentEngine.swift */,
+			);
+			name = Core;
+			sourceTree = "<group>";
+		};
+		B642DCC00EC1A184662227C2 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				259096AA9C5F9270FB521E0C /* MyTorrent/Resources/Icons/AppIcon60x60@2x.png */,
+				0B35918B46DCA88D4B7C22D8 /* MyTorrent/Resources/Icons/AppIcon76x76@2x~ipad.png */,
+				C9D9A549D17979E7649B5A50 /* MyTorrent/Resources/Icons/AppIcon83.5x83.5@2x~ipad.png */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		B88D7E26791946AEFDCC8BB7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				49D0F6D8FF23B64638DC20C1 /* MyTorrent.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C0976A34645B1F1D1480C9D8 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				164D77A52B59B6DBF1D97AD9 /* Frameworks/MyTorrentCore.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D0485BCE7F6F97A6DEF0E768 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				807F194139598D068D8352DE /* MyTorrent/UI/BrandLogoView.swift */,
+				82C59ABC968CA990E29F4A13 /* MyTorrent/UI/MainHorizontalView.swift */,
+				2CB0FFDFA5FA727C5D4D82F2 /* MyTorrent/UI/TorrentRowView.swift */,
+				C6074222EDB0BBF018E3330C /* MyTorrent/UI/TorrentInspectorView.swift */,
+				4AA6CE962FED5141F4ED39D6 /* MyTorrent/UI/AddTorrentSheet.swift */,
+				C985B0B466F54DE9B491BF2B /* MyTorrent/UI/SettingsSheetView.swift */,
+			);
+			name = UI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		55310C83464CAD18CD532276 /* MyTorrent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1250C239361C4EF0CC2A0E0A /* Build configuration list for PBXNativeTarget "MyTorrent" */;
+			buildPhases = (
+				CD77EE1B024738EBDDD804E8 /* Sources */,
+				C448FB86A22E5B7F468F9341 /* Frameworks */,
+				CEB73B00154D0F57D6819D49 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MyTorrent;
+			productName = MyTorrent;
+			productReference = 49D0F6D8FF23B64638DC20C1 /* MyTorrent.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1781F676DEDF5767F3243DB0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1520;
+				LastUpgradeCheck = 1520;
+			};
+			buildConfigurationList = FEEA668B833B084BC9C1EC1B /* Build configuration list for PBXProject "MyTorrent" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ru;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ru,
+				en,
+				Base,
+			);
+			mainGroup = 0A85897F1A32FE9B91C081CD;
+			productRefGroup = B88D7E26791946AEFDCC8BB7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				55310C83464CAD18CD532276 /* MyTorrent */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CEB73B00154D0F57D6819D49 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB2716AEF29C30EE24401AD9 /* MyTorrent/Resources/Icons/AppIcon60x60@2x.png in Resources */,
+				203E5AB88A1329A843A329E9 /* MyTorrent/Resources/Icons/AppIcon76x76@2x~ipad.png in Resources */,
+				DAB9ED8D66B6CCF90B4059A1 /* MyTorrent/Resources/Icons/AppIcon83.5x83.5@2x~ipad.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CD77EE1B024738EBDDD804E8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D239B1E84012E47C625DB2EB /* MyTorrent/App/MyTorrentApp.swift in Sources */,
+				CD715E36579704D594E6EE87 /* MyTorrent/Core/AppSettings.swift in Sources */,
+				59614AC4DC73CCA4FB6D3059 /* MyTorrent/Core/Localization.swift in Sources */,
+				896CA725E0E8E099FAE56240 /* MyTorrent/Core/StorageManager.swift in Sources */,
+				AAA5546B06538773C6E0DFF5 /* MyTorrent/Core/NetworkMonitor.swift in Sources */,
+				638759F1D6F7E1C91BBD52CF /* MyTorrent/Core/NotificationManager.swift in Sources */,
+				C59A956B7868A1223BA0781C /* MyTorrent/Core/TorrentModels.swift in Sources */,
+				1D8627E52EEFEB5345498868 /* MyTorrent/Core/TorrentEngine.swift in Sources */,
+				866662AEE3609F2E9028829F /* MyTorrent/UI/BrandLogoView.swift in Sources */,
+				10A13BC0824EE971F4D517A7 /* MyTorrent/UI/MainHorizontalView.swift in Sources */,
+				9EF24E7A4B789755351930BA /* MyTorrent/UI/TorrentRowView.swift in Sources */,
+				DFFABB47603533E06B1F1A1C /* MyTorrent/UI/TorrentInspectorView.swift in Sources */,
+				FFD391FF5EF62C55F5C7DAF5 /* MyTorrent/UI/AddTorrentSheet.swift in Sources */,
+				C804CFAA4827B1BE44B79DB5 /* MyTorrent/UI/SettingsSheetView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1818EAFC7212389B4B45BC12 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		9D14E739A5DF7B993D139497 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MyTorrent/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lresolv",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.MyTorrent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		CE912E7CA9712A74B447EE08 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MyTorrent/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lresolv",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.MyTorrent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		DDF18388A5A6BF12606AA040 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1250C239361C4EF0CC2A0E0A /* Build configuration list for PBXNativeTarget "MyTorrent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE912E7CA9712A74B447EE08 /* Debug */,
+				9D14E739A5DF7B993D139497 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FEEA668B833B084BC9C1EC1B /* Build configuration list for PBXProject "MyTorrent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDF18388A5A6BF12606AA040 /* Debug */,
+				1818EAFC7212389B4B45BC12 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1781F676DEDF5767F3243DB0 /* Project object */;
+}

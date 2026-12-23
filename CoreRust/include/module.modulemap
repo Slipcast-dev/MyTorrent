@@ -1,0 +1,4 @@
+module MyTorrentCore {
+    header "mytorrent_core.h"
+    export *
+}

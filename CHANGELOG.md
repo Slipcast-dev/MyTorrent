@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to **MyTorrent** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-23
+
+### Added
+- Native horizontal single-screen iPadOS 17+ interface built with SwiftUI.
+- Rust BitTorrent core (`MyTorrentCore.xcframework`) powered by `librqbit 9.1.0` (`rust-tls`, DHT, LSD, fastresume persistence).
+- Support for `magnet://` links and `.torrent` files (clipboard auto-detect, Files picker, Safari URL/document handling).
+- Per-torrent inspector with live metrics (progress, speed, peers/seeds, ETA) and selective file downloading.
+- 2-column horizontal Settings card:
+  - Concurrent download queue (`1 / 2 / 3 / 5 / ∞`).
+  - Discrete download speed limit (`Off`, `256 KB/s` … `20 MB/s`, `Unlimited`).
+  - Discrete upload speed limit (`Off`, `32 KB/s` … `10 MB/s`).
+  - Network policy (`Wi-Fi Only`, `Cellular Only`, `Wi-Fi + Cellular`) via `NWPathMonitor`.
+  - Custom default download folder and incomplete files folder (accessible in iPadOS Files app).
+  - Instant `Light / Dark / System` theme switching synced across windows.
+  - Instant `Русский / English` language switching without restart.
+  - Local completion/error notifications, auto-start toggle, keep screen awake, and stop seeding at 100%.
+- Bespoke **Magnetic Vortex** app icon and vector brand mark.

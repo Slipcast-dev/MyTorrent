@@ -1,0 +1,22 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="vBg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#1F1926"/>
+      <stop offset="100%" stop-color="#0D0B12"/>
+    </radialGradient>
+    <linearGradient id="vArc1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#C026D3"/>
+    </linearGradient>
+    <linearGradient id="vArc2" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#vBg)"/>
+  <path d="M240,460 C240,260 460,180 640,255 C765,308 815,445 770,565 C730,670 615,725 512,690" fill="none" stroke="url(#vArc1)" stroke-width="84" stroke-linecap="round"/>
+  <path d="M784,564 C784,764 564,844 384,769 C259,716 209,579 254,459 C294,354 409,299 512,334" fill="none" stroke="url(#vArc2)" stroke-width="84" stroke-linecap="round" stroke-opacity="0.92"/>
+  <circle cx="512" cy="512" r="78" fill="#FFFFFF"/>
+  <circle cx="512" cy="512" r="44" fill="#0D0B12"/>
+</svg>
