@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="MyTorrent for iPadOS Banner" width="100%" />
+  <img src="assets/banner.svg" alt="MyTorrent for iPhone & iPad Banner" width="100%" />
 </p>
 
 <p align="center">
@@ -12,23 +12,25 @@
   <a href="https://github.com/Slipcast-dev/MyTorrent/releases/latest">
     <img src="https://img.shields.io/github/v/release/Slipcast-dev/MyTorrent?style=for-the-badge&color=10b981&label=Release" alt="Latest Release" />
   </a>
-  <img src="https://img.shields.io/badge/iPadOS-17.0%2B-0ea5e9?style=for-the-badge&logo=apple&logoColor=white" alt="iPadOS 17.0+" />
+  <img src="https://img.shields.io/badge/iOS%20%26%20iPadOS-17.0%2B-0ea5e9?style=for-the-badge&logo=apple&logoColor=white" alt="iOS & iPadOS 17.0+" />
   <a href="LICENSE">
     <img src="https://img.shields.io/github/license/Slipcast-dev/MyTorrent?style=for-the-badge&color=6366f1" alt="MIT License" />
   </a>
 </p>
 
 <p align="center">
-  <b>Минималистичный нативный BitTorrent-клиент для iPad</b><br/>
-  Написан на <b>SwiftUI</b> с высокопроизводительным Rust-ядром <b>librqbit</b>. Без рекламы, без трекеров, всё на одном горизонтальном экране iPad.
+  <b>Минималистичный универсальный BitTorrent-клиент для iPhone и iPad</b><br/>
+  Написан на <b>SwiftUI</b> с высокопроизводительным Rust-ядром <b>librqbit</b>. Один универсальный <code>MyTorrent.ipa</code> для iPhone и iPad — без рекламы и трекеров.
 </p>
 
 ---
 
-## Возможности
+## Возможности (v2.0.0)
 
-- **Горизонтальный одноэкранный интерфейс iPad** — фильтры (`Все / Загрузки / Готово / Пауза`), поиск, список торрентов, правый инспектор и строка статуса помещаются целиком на одном экране.
-- **Magnet-ссылки и `.torrent`-файлы** — вставка из буфера обмена, выбор `.torrent` из «Файлов», перехват `magnet://` и `.torrent` из Safari.
+- **Универсальный адаптивный интерфейс (iPhone + iPad)**:
+  - **iPad**: строго горизонтальный одноэкранный интерфейс — фильтры, поиск, список торрентов, правый инспектор и статус-бар помещаются на одном экране.
+  - **iPhone**: компактный мобильный интерфейс — карточки торрентов, нижние шторки деталей/добавления и удобные прокручиваемые настройки.
+- **Magnet-ссылки и `.torrent`-файлы** — автоподстановка из буфера обмена, выбор `.torrent` из «Файлов», перехват `magnet://` и `.torrent` из Safari.
 - **Выборочная загрузка файлов** — отмечайте нужные файлы прямо в инспекторе торрента.
 - **Очередь и точные лимиты скорости**:
   - Выбор количества одновременных скачиваний (`1 / 2 / 3 / 5 / ∞`).
@@ -36,15 +38,15 @@
   - Лимит раздачи: `Откл` → `32 KB/s` → `64 KB/s` → `128 KB/s` → `256 KB/s` → `512 KB/s` → `1 MB/s` → `2 MB/s` → `4 MB/s` → `8 MB/s` → `10 MB/s`.
 - **Гибкий контроль сети** — `Только Wi-Fi`, `Только сотовая` или `Wi-Fi + Сотовая`.
 - **Интеграция с приложением «Файлы»** — настраиваемые папки для готовых загрузок (`MyTorrent / Downloads`) и недокачанных файлов (`MyTorrent / Incomplete`).
-- **Надёжное восстановление (`fastresume`)** — прогресс сохраняется на диск автоматически; загрузки продолжаются с того же места после закрытия приложения или перезагрузки iPad.
+- **Надёжное восстановление (`fastresume`)** — прогресс сохраняется на диск автоматически; загрузки продолжаются с того же места после закрытия приложения или перезагрузки устройства.
 - **Темы и локализация** — `Светлая / Тёмная / Система` и мгновенное переключение `Русский / English` без перезапуска.
 - **Уведомления и автономность** — локальные уведомления о завершении/ошибках, опция «Не выключать экран при загрузке» и «Останавливать раздачу после 100%».
 
 ---
 
-## Установка на iPad (v1.0.0)
+## Установка на iPhone и iPad (v2.0.0)
 
-Скачайте **`MyTorrent.ipa`** со страницы [**Releases**](https://github.com/Slipcast-dev/MyTorrent/releases/latest).
+Скачайте универсальный **`MyTorrent.ipa`** со страницы [**Releases**](https://github.com/Slipcast-dev/MyTorrent/releases/latest).
 
 > [!NOTE]
 > Apple не допускает BitTorrent-клиенты в App Store, поэтому установка выполняется через сайдлоадинг (**Sideloadly** или **Xcode**). С бесплатным Apple ID подпись нужно обновлять каждые 7 дней (Sideloadly умеет делать это автоматически по Wi-Fi).
@@ -52,26 +54,26 @@
 ### Установка на macOS (через Sideloadly — рекомендуется)
 
 1. Скачайте и установите [**Sideloadly**](https://sideloadly.io) для macOS.
-2. Подключите iPad к Mac по кабелю (разблокируйте iPad и нажмите **Доверять**).
-3. Откройте **Sideloadly**, выберите ваш iPad в поле **iDevice**.
-4. Перетащите файл `MyTorrent.ipa` в окно Sideloadly, введите ваш Apple ID и нажмите **Start**.
-5. На iPad откройте **Настройки → Основные → VPN и управление устройством** → выберите свой Apple ID → нажмите **Доверять**.
+2. Подключите iPhone или iPad к Mac по кабелю (разблокируйте экран и нажмите **Доверять**).
+3. Откройте **Sideloadly**, выберите ваше устройство в поле **iDevice**.
+4. Перетащите `MyTorrent.ipa` в окно Sideloadly, введите ваш Apple ID и нажмите **Start**.
+5. На iPhone/iPad откройте **Настройки → Основные → VPN и управление устройством** → выберите свой Apple ID → нажмите **Доверять**.
 6. Включите режим разработчика (если не включён): **Настройки → Конфиденциальность и безопасность → Режим разработчика**.
 
 ### Установка на Windows (через Sideloadly)
 
 1. Установите **iTunes** и **iCloud** напрямую с сайта Apple (**не** из Microsoft Store — ссылки есть на [sideloadly.io](https://sideloadly.io)).
 2. Скачайте и установите [**Sideloadly**](https://sideloadly.io) для Windows.
-3. Подключите iPad к ПК по кабелю, разблокируйте экран и нажмите **Доверять этому компьютеру**.
-4. Откройте **Sideloadly**, выберите iPad в поле **iDevice**, перетащите `MyTorrent.ipa`, введите ваш Apple ID и нажмите **Start**.
-5. На iPad перейдите в **Настройки → Основные → VPN и управление устройством** → нажмите **Доверять** для вашего профиля и включите **Режим разработчика** (*Настройки → Конфиденциальность и безопасность*).
+3. Подключите iPhone или iPad к ПК по кабелю, разблокируйте экран и нажмите **Доверять этому компьютеру**.
+4. Откройте **Sideloadly**, выберите устройство в поле **iDevice**, перетащите `MyTorrent.ipa`, введите Apple ID и нажмите **Start**.
+5. На устройстве перейдите в **Настройки → Основные → VPN и управление устройством** → нажмите **Доверять** и включите **Режим разработчика** (*Настройки → Конфиденциальность и безопасность*).
 
 ### Установка через Xcode (macOS)
 
 1. Склонируйте репозиторий и соберите Rust-ядро (см. ниже).
 2. Откройте `MyTorrent.xcodeproj` в Xcode 15.2+.
 3. В **Signing & Capabilities** выберите свой **Team** (Apple ID) и укажите уникальный **Bundle Identifier**.
-4. Подключите iPad и нажмите **Run (`⌘R`)**.
+4. Подключите iPhone или iPad и нажмите **Run (`⌘R`)**.
 
 ---
 
@@ -86,7 +88,7 @@ rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 # 2. Собрать универсальный MyTorrentCore.xcframework (librqbit)
 ./Scripts/build_core.sh
 
-# 3. Собрать приложение
+# 3. Собрать универсальное приложение (iPhone + iPad)
 xcodebuild -project MyTorrent.xcodeproj -target MyTorrent -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
 ```
 
@@ -96,7 +98,7 @@ xcodebuild -project MyTorrent.xcodeproj -target MyTorrent -sdk iphoneos -configu
 
 - `CoreRust/` — Rust-крейт `mytorrent_core` поверх `librqbit 9.1.0` (`rust-tls`, C-ABI `mytorrent_core.h`).
 - `MyTorrent/Core/` — `TorrentEngine`, `AppSettings`, `StorageManager`, `NetworkMonitor`, `NotificationManager`, `Localization`.
-- `MyTorrent/UI/` — `MainHorizontalView`, `TorrentRowView`, `TorrentInspectorView`, `AddTorrentSheet`, `SettingsSheetView`, `BrandLogoView`.
+- `MyTorrent/UI/` — `MainHorizontalView` (iPad), `MainMobileView` (iPhone), `TorrentRowView`, `TorrentInspectorView`, `AddTorrentSheet`, `SettingsSheetView`, `BrandLogoView`.
 - `Scripts/build_core.sh` — автоматическая кросс-компиляция и упаковка `MyTorrentCore.xcframework`.
 
 ---

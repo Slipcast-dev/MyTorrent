@@ -5,6 +5,16 @@ All notable changes to **MyTorrent** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-23
+
+### Added
+- **Universal iPhone + iPad support** (`TARGETED_DEVICE_FAMILY = 1,2`) in a single `MyTorrent.ipa`.
+- Dedicated compact mobile UI (`MainMobileView`) for iPhone and narrow iPad Slide Over / Split View:
+  - Card-based torrent list with quick play/pause and live progress.
+  - Native iOS bottom sheets for torrent details/files, adding torrents, and single-column scrollable settings.
+  - Compact bottom status bar with download/upload speeds, active queue counter, and free space.
+- Automatic adaptive layout switching via `RootAdaptiveView` (`horizontalSizeClass`).
+
 ## [1.0.0] - 2026-12-23
 
 ### Added

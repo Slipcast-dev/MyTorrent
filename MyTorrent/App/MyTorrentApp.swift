@@ -1,5 +1,17 @@
 import SwiftUI
 
+struct RootAdaptiveView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    var body: some View {
+        if horizontalSizeClass == .compact {
+            MainMobileView()
+        } else {
+            MainHorizontalView()
+        }
+    }
+}
+
 @main
 struct MyTorrentApp: App {
     @StateObject private var settings: AppSettings
@@ -18,7 +30,7 @@ struct MyTorrentApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainHorizontalView()
+            RootAdaptiveView()
                 .environmentObject(settings)
                 .environmentObject(networkMonitor)
                 .environmentObject(engine)
