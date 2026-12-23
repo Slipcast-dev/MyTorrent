@@ -134,50 +134,55 @@ struct MainMobileView: View {
 
     private var mobileHeader: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 HStack(spacing: 8) {
                     BrandLogoView(size: 30)
                     Text(l.appName)
                         .font(.title3.weight(.bold))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
 
-                Spacer()
+                Spacer(minLength: 8)
 
-                let hasActive = engine.torrents.contains { $0.status == .downloading || $0.status == .queued }
-                Button {
-                    engine.pauseOrResumeAll()
-                } label: {
-                    Image(systemName: hasActive ? "pause.fill" : "play.fill")
-                        .font(.subheadline)
-                        .frame(width: 34, height: 34)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .buttonStyle(.plain)
+                HStack(spacing: 8) {
+                    let hasActive = engine.torrents.contains { $0.status == .downloading || $0.status == .queued }
+                    Button {
+                        engine.pauseOrResumeAll()
+                    } label: {
+                        Image(systemName: hasActive ? "pause.fill" : "play.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .frame(width: 36, height: 36)
+                            .background(Color(uiColor: .tertiarySystemFill))
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
 
-                Button {
-                    showSettingsSheet = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.subheadline)
-                        .frame(width: 34, height: 34)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .buttonStyle(.plain)
+                    Button {
+                        showSettingsSheet = true
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .frame(width: 36, height: 36)
+                            .background(Color(uiColor: .tertiarySystemFill))
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
 
-                Button {
-                    showAddSheet = true
-                } label: {
-                    Label(l.addButton, systemImage: "plus")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .frame(height: 34)
-                        .background(Color.accentColor)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    Button {
+                        showAddSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(Color.accentColor)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
 
             HStack(spacing: 8) {
@@ -289,29 +294,27 @@ struct MainMobileView: View {
     // MARK: - Footer
 
     private var mobileFooter: some View {
-        HStack {
-            HStack(spacing: 12) {
-                Text(String(format: "↓ %.1f MB/s", engine.totalDownloadSpeedMBps))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
-                Text(String(format: "↑ %.1f MB/s", engine.totalUploadSpeedMBps))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            HStack(spacing: 12) {
-                let maxStr = settings.maxConcurrentDownloads == 0 ? "∞" : "\(settings.maxConcurrentDownloads)"
-                Text("\(engine.activeDownloadCount)/\(maxStr)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Text(engine.freeSpaceText)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-            }
+        HStack(spacing: 14) {
+            Text(String(format: "↓ %.1f MB/s", engine.totalDownloadSpeedMBps))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+            Text(String(format: "↑ %.1f MB/s", engine.totalUploadSpeedMBps))
+                .font(.body)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 6)
+            let maxStr = settings.maxConcurrentDownloads == 0 ? "∞" : "\(settings.maxConcurrentDownloads)"
+            Text("\(engine.activeDownloadCount)/\(maxStr)")
+                .font(.body)
+                .foregroundStyle(.secondary)
+            Text(engine.freeSpaceText)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.primary)
         }
         .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
         .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: 46, alignment: .center)
+        .frame(maxWidth: .infinity, minHeight: 54, alignment: .center)
         .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
     }
 

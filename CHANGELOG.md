@@ -5,6 +5,13 @@ All notable changes to **MyTorrent** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1] - 2026-12-23
+
+### Fixed & Improved (iPhone UI)
+- Unified top bar action buttons on iPhone (`Play/Pause`, `Settings`, `Add`) into a consistent `36×36` rounded-square design with clear surface contrast in both Light and Dark themes.
+- Prevented `MyTorrent` app title wrapping on narrow iPhone screens (always renders cleanly on a single line).
+- Increased font size (`.body`) and vertically centered the mobile bottom status bar (`minHeight: 54`).
+
 ## [2.0.0] - 2026-12-23
 
 ### Added
