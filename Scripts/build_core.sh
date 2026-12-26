@@ -7,19 +7,31 @@ cd "$ROOT_DIR/CoreRust"
 export IPHONEOS_DEPLOYMENT_TARGET=17.0
 
 echo "Building mytorrent_core for aarch64-apple-ios..."
-cargo build --release --target aarch64-apple-ios
+cargo build --locked --release --target aarch64-apple-ios
 
 echo "Building mytorrent_core for aarch64-apple-ios-sim..."
-cargo build --release --target aarch64-apple-ios-sim
+cargo build --locked --release --target aarch64-apple-ios-sim
 
-rm -rf "$ROOT_DIR/Frameworks/MyTorrentCore.xcframework"
 mkdir -p "$ROOT_DIR/Frameworks"
+framework="$ROOT_DIR/Frameworks/MyTorrentCore.xcframework"
+staging="$(mktemp -d "$ROOT_DIR/Frameworks/.stage.XXXXXX")"
+trap 'rm -rf -- "$staging"' EXIT
 
 xcodebuild -create-xcframework \
   -library target/aarch64-apple-ios/release/libmytorrent_core.a \
   -headers include \
   -library target/aarch64-apple-ios-sim/release/libmytorrent_core.a \
   -headers include \
-  -output "$ROOT_DIR/Frameworks/MyTorrentCore.xcframework"
+  -output "$staging/MyTorrentCore.xcframework"
+
+if [[ -e "$framework" ]]; then
+  mv "$framework" "$staging/previous"
+fi
+if ! mv "$staging/MyTorrentCore.xcframework" "$framework"; then
+  if [[ -e "$staging/previous" ]]; then
+    mv "$staging/previous" "$framework"
+  fi
+  exit 1
+fi
 
 echo "MyTorrentCore.xcframework built successfully."

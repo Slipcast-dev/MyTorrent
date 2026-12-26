@@ -28,6 +28,12 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 }
 
+enum SpeedOptions {
+    static let concurrent = [1, 2, 3, 5, 0]
+    static let download = [-1, 256, 512, 1024, 2048, 4096, 8192, 10240, 20480, 0]
+    static let upload = [-1, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 10240]
+}
+
 enum NetworkMode: String, CaseIterable, Identifiable {
     case wifiOnly
     case cellularOnly
@@ -82,6 +88,18 @@ final class AppSettings: ObservableObject {
     }
     @Published var incompleteFolderLabel: String {
         didSet { defaults.set(incompleteFolderLabel, forKey: Keys.incompleteLabel) }
+    }
+
+    func selectStorageFolder(_ url: URL, forIncomplete: Bool) -> Bool {
+        guard let bookmark = StorageManager.shared.createBookmark(for: url) else { return false }
+        if forIncomplete {
+            incompleteFolderBookmark = bookmark
+            incompleteFolderLabel = url.lastPathComponent
+        } else {
+            downloadFolderBookmark = bookmark
+            downloadFolderLabel = url.lastPathComponent
+        }
+        return true
     }
 
     private enum Keys {

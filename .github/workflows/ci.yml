@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Rust
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt \
+            --target aarch64-apple-ios --target aarch64-apple-ios-sim
+          rustup override set 1.101.0
+      - name: Check and test sources
+        run: |
+          bash -n Scripts/build_core.sh
+          bash -n Scripts/build_ipa.sh
+          cargo fmt --manifest-path CoreRust/Cargo.toml --check
+          cargo test --manifest-path CoreRust/Cargo.toml --locked
+          plutil -lint MyTorrent/App/Info.plist MyTorrent.xcodeproj/project.pbxproj
+      - name: Build the Rust core and the simulator app
+        run: |
+          ./Scripts/build_core.sh
+          xcodebuild -project MyTorrent.xcodeproj -scheme MyTorrent -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/Simulator \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+      - name: Package the unsigned device IPA
+        run: ./Scripts/build_ipa.sh --reuse-core
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: MyTorrent-IPA
+          path: MyTorrent.ipa
+          if-no-files-found: error

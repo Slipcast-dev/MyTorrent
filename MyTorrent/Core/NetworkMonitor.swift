@@ -2,25 +2,44 @@ import Foundation
 import Network
 import Combine
 
+struct NetworkInterfaces: Equatable {
+    var wifi: String?
+    var cellular: String?
+    var preferred: String?
+
+    func allowed(for mode: NetworkMode) -> String? {
+        switch mode {
+        case .wifiOnly: wifi
+        case .cellularOnly: cellular
+        case .wifiAndCellular: preferred
+        }
+    }
+}
+
 @MainActor
 final class NetworkMonitor: ObservableObject {
-    @Published private(set) var isWifi: Bool = true
-    @Published private(set) var isCellular: Bool = false
-    @Published private(set) var isConnected: Bool = true
+    @Published private(set) var interfaces = NetworkInterfaces()
 
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "com.mytorrent.networkmonitor")
 
     init() {
         monitor.pathUpdateHandler = { [weak self] path in
-            let wifi = path.usesInterfaceType(.wifi) || path.usesInterfaceType(.wiredEthernet)
-            let cellular = path.usesInterfaceType(.cellular)
-            let connected = path.status == .satisfied
-            Task { @MainActor [weak self] in
-                self?.isWifi = wifi
-                self?.isCellular = cellular
-                self?.isConnected = connected
+            var interfaces = NetworkInterfaces()
+            if path.status == .satisfied {
+                for interface in path.availableInterfaces where path.usesInterfaceType(interface.type) {
+                    switch interface.type {
+                    case .wifi, .wiredEthernet:
+                        if interfaces.wifi == nil { interfaces.wifi = interface.name }
+                    case .cellular:
+                        if interfaces.cellular == nil { interfaces.cellular = interface.name }
+                    default: continue
+                    }
+                    if interfaces.preferred == nil { interfaces.preferred = interface.name }
+                }
             }
+            let snapshot = interfaces
+            Task { @MainActor [weak self] in self?.interfaces = snapshot }
         }
         monitor.start(queue: queue)
     }
@@ -30,14 +49,6 @@ final class NetworkMonitor: ObservableObject {
     }
 
     func isAllowed(for mode: NetworkMode) -> Bool {
-        guard isConnected else { return false }
-        switch mode {
-        case .wifiOnly:
-            return isWifi
-        case .cellularOnly:
-            return isCellular && !isWifi
-        case .wifiAndCellular:
-            return isWifi || isCellular
-        }
+        interfaces.allowed(for: mode) != nil
     }
 }

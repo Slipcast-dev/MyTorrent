@@ -70,7 +70,7 @@ struct MyTorrentApp: App {
     private func handleIncomingURL(_ url: URL) {
         if url.scheme?.lowercased() == "magnet" {
             engine.addMagnet(url.absoluteString)
-        } else if url.isFileURL || url.pathExtension.lowercased() == "torrent" {
+        } else if url.isFileURL && url.pathExtension.lowercased() == "torrent" {
             engine.addTorrentFile(at: url)
         }
     }

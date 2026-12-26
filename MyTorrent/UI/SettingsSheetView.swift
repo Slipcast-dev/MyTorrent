@@ -11,11 +11,11 @@ struct SettingsSheetView: View {
     @State private var pickingIncompleteFolder: Bool = false
 
     private var l: L10n { L10n(lang: settings.language) }
-    private let concurrentOptions = [1, 2, 3, 5, 0]
+    private let concurrentOptions = SpeedOptions.concurrent
     // Leftmost = Off (-1), Rightmost = Unlimited (0)
-    private let downloadStepsKBps = [-1, 256, 512, 1024, 2048, 4096, 8192, 10240, 20480, 0]
+    private let downloadStepsKBps = SpeedOptions.download
     // Leftmost = Off (-1), Rightmost = 10 MB/s (10240)
-    private let uploadStepsKBps = [-1, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 10240]
+    private let uploadStepsKBps = SpeedOptions.upload
 
     private var downloadSliderIndex: Double {
         if let idx = downloadStepsKBps.firstIndex(of: settings.downloadLimitKBps) {
@@ -85,8 +85,9 @@ struct SettingsSheetView: View {
             allowsMultipleSelection: false
         ) { result in
             if case .success(let urls) = result, let url = urls.first {
-                settings.downloadFolderBookmark = StorageManager.shared.createBookmark(for: url)
-                settings.downloadFolderLabel = url.lastPathComponent
+                if !settings.selectStorageFolder(url, forIncomplete: false) {
+                    engine.lastError = CocoaError(.fileReadNoPermission).localizedDescription
+                }
             }
         }
         .fileImporter(
@@ -95,8 +96,9 @@ struct SettingsSheetView: View {
             allowsMultipleSelection: false
         ) { result in
             if case .success(let urls) = result, let url = urls.first {
-                settings.incompleteFolderBookmark = StorageManager.shared.createBookmark(for: url)
-                settings.incompleteFolderLabel = url.lastPathComponent
+                if !settings.selectStorageFolder(url, forIncomplete: true) {
+                    engine.lastError = CocoaError(.fileReadNoPermission).localizedDescription
+                }
             }
         }
     }

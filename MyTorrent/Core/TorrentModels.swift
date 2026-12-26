@@ -43,7 +43,6 @@ struct TorrentItem: Identifiable, Equatable {
     let etaText: String
     let outputFolder: String
     let errorMessage: String?
-    let files: [TorrentFileItem]
 
     var progressFraction: Double {
         guard totalBytes > 0 else { return status == .completed ? 1.0 : 0.0 }

@@ -25,26 +25,27 @@
 
 ---
 
-## Возможности (v2.1)
+## Возможности (v2.1.1)
 
 - **Универсальный адаптивный интерфейс (iPhone + iPad)**:
   - **iPad**: строго горизонтальный одноэкранный интерфейс — фильтры, поиск, список торрентов, правый инспектор и статус-бар помещаются на одном экране.
   - **iPhone**: компактный мобильный интерфейс — карточки торрентов, нижние шторки деталей/добавления и удобные прокручиваемые настройки.
-- **Magnet-ссылки и `.torrent`-файлы** — автоподстановка из буфера обмена, выбор `.torrent` из «Файлов», перехват `magnet://` и `.torrent` из Safari.
+- **Magnet-ссылки и `.torrent`-файлы** — автоподстановка из буфера обмена, выбор `.torrent` из «Файлов», перехват `magnet:?` и `.torrent` из Safari.
 - **Выборочная загрузка файлов** — отмечайте нужные файлы прямо в инспекторе торрента.
 - **Очередь и точные лимиты скорости**:
   - Выбор количества одновременных скачиваний (`1 / 2 / 3 / 5 / ∞`).
   - Лимит загрузки: `Откл` → `256 KB/s` → `512 KB/s` → `1 MB/s` → `2 MB/s` → `4 MB/s` → `8 MB/s` → `10 MB/s` → `20 MB/s` → `Без лимита`.
   - Лимит раздачи: `Откл` → `32 KB/s` → `64 KB/s` → `128 KB/s` → `256 KB/s` → `512 KB/s` → `1 MB/s` → `2 MB/s` → `4 MB/s` → `8 MB/s` → `10 MB/s`.
-- **Гибкий контроль сети** — `Только Wi-Fi`, `Только сотовая` или `Wi-Fi + Сотовая`.
-- **Интеграция с приложением «Файлы»** — настраиваемые папки для готовых загрузок (`MyTorrent / Downloads`) и недокачанных файлов (`MyTorrent / Incomplete`).
+- **Гибкий контроль сети** — `Только Wi-Fi`, `Только сотовая` или `Wi-Fi + Сотовая`. Rust привязывается к разрешённому интерфейсу. При его отсутствии доступны локальные операции, а получение magnet-метаданных приостановлено.
+- **Интеграция с приложением «Файлы»** — новые торренты хранятся в отдельных каталогах `MyTorrent-<UUID>` внутри `Incomplete`. Готовый каталог копируется в `Downloads`; рабочий каталог нужен ядру для раздачи и восстановления. Копия может занять дополнительное место на диске.
+- **Обновление с 2.1** — загрузки из общей папки сохраняют прежние пути и запускаются по одной на папку. Для них можно убрать запись из списка и вручную удалить нужные файлы через «Файлы».
 - **Надёжное восстановление (`fastresume`)** — прогресс сохраняется на диск автоматически; загрузки продолжаются с того же места после закрытия приложения или перезагрузки устройства.
 - **Темы и локализация** — `Светлая / Тёмная / Система` и мгновенное переключение `Русский / English` без перезапуска.
 - **Уведомления и автономность** — локальные уведомления о завершении/ошибках, опция «Не выключать экран при загрузке» и «Останавливать раздачу после 100%».
 
 ---
 
-## Установка на iPhone и iPad (v2.1)
+## Установка на iPhone и iPad (v2.1.1)
 
 Скачайте универсальный **`MyTorrent.ipa`** со страницы [**Releases**](https://github.com/Slipcast-dev/MyTorrent/releases/latest).
 
@@ -79,18 +80,18 @@
 
 ## Сборка из исходников
 
-Требования: **macOS**, **Xcode 15.2+**, **Rust (`rustup`)** с таргетами `aarch64-apple-ios` и `aarch64-apple-ios-sim`.
+Требования для сборки: **macOS на Apple Silicon**, **Xcode 16+**, **Rust 1.101.0** через `rustup` с таргетами `aarch64-apple-ios` и `aarch64-apple-ios-sim`.
 
 ```bash
-# 1. Добавить iOS-таргеты для Rust
-rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+rustup toolchain install 1.101.0 --profile minimal --component rustfmt \
+  --target aarch64-apple-ios --target aarch64-apple-ios-sim
+rustup override set 1.101.0
 
-# 2. Собрать универсальный MyTorrentCore.xcframework (librqbit)
-./Scripts/build_core.sh
-
-# 3. Собрать универсальное приложение (iPhone + iPad)
-xcodebuild -project MyTorrent.xcodeproj -target MyTorrent -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
+cargo test --manifest-path CoreRust/Cargo.toml --locked
+./Scripts/build_ipa.sh
 ```
+
+`Scripts/build_ipa.sh` создаёт `MyTorrent.ipa` в корне и выводит SHA-256. Для установки через Sideloadly архив нужно подписать своим Apple ID. GitHub Actions проверяет Rust, собирает iOS Simulator и упаковывает тот же IPA для устройства.
 
 ---
 
@@ -99,7 +100,8 @@ xcodebuild -project MyTorrent.xcodeproj -target MyTorrent -sdk iphoneos -configu
 - `CoreRust/` — Rust-крейт `mytorrent_core` поверх `librqbit 9.1.0` (`rust-tls`, C-ABI `mytorrent_core.h`).
 - `MyTorrent/Core/` — `TorrentEngine`, `AppSettings`, `StorageManager`, `NetworkMonitor`, `NotificationManager`, `Localization`.
 - `MyTorrent/UI/` — `MainHorizontalView` (iPad), `MainMobileView` (iPhone), `TorrentRowView`, `TorrentInspectorView`, `AddTorrentSheet`, `SettingsSheetView`, `BrandLogoView`.
-- `Scripts/build_core.sh` — автоматическая кросс-компиляция и упаковка `MyTorrentCore.xcframework`.
+- `Scripts/build_core.sh` — кросс-компиляция и упаковка `MyTorrentCore.xcframework` с версиями из `Cargo.lock`.
+- [Документация разработчика](Документация/Хэнд-офф.md) — команды проверки и публикации, устройство локального хранилища.
 
 ---
 

@@ -8,7 +8,7 @@ build/
 .swiftpm/
 CoreRust/target/
 Frameworks/
-Документация/
 *.ipa
 *.dSYM.zip
 *.dSYM
+Icon[[:cntrl:]]

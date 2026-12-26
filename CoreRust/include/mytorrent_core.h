@@ -10,21 +10,26 @@ extern "C" {
 #endif
 
 void mt_free_string(char *ptr);
+void mt_invalidate(uint64_t generation);
 
 char *mt_init(const char *default_dir,
               const char *persistence_dir,
+              const char *interface,
+              uint64_t generation,
               uint32_t down_bps,
-              uint32_t up_bps);
+              uint32_t up_bps,
+              bool upload_disabled);
 
 char *mt_add_magnet(const char *magnet,
                     const char *output_dir,
-                    bool paused);
+                    uint64_t generation);
 
 char *mt_add_torrent_file(const char *path,
                           const char *output_dir,
-                          bool paused);
+                          uint64_t generation);
 
 char *mt_list_torrents(void);
+char *mt_torrent_details(size_t id);
 
 char *mt_pause(size_t id);
 

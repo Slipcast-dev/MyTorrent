@@ -118,6 +118,7 @@ struct MainMobileView: View {
             MobileSettingsSheetView()
                 .environmentObject(settings)
                 .environmentObject(engine)
+                .environmentObject(engine)
                 .preferredColorScheme(settings.theme.colorScheme)
         }
         .alert("MyTorrent", isPresented: Binding(
@@ -336,7 +337,7 @@ struct MainMobileView: View {
     }
 
     private func formatBytes(_ bytes: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file)
     }
 }
 
@@ -458,14 +459,15 @@ struct MobileAddTorrentSheet: View {
 struct MobileSettingsSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var engine: TorrentEngine
 
     @State private var pickingDownloadFolder: Bool = false
     @State private var pickingIncompleteFolder: Bool = false
 
     private var l: L10n { L10n(lang: settings.language) }
-    private let concurrentOptions = [1, 2, 3, 5, 0]
-    private let downloadStepsKBps = [-1, 256, 512, 1024, 2048, 4096, 8192, 10240, 20480, 0]
-    private let uploadStepsKBps = [-1, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 10240]
+    private let concurrentOptions = SpeedOptions.concurrent
+    private let downloadStepsKBps = SpeedOptions.download
+    private let uploadStepsKBps = SpeedOptions.upload
 
     private var downloadSliderIndex: Double {
         Double(downloadStepsKBps.firstIndex(of: settings.downloadLimitKBps) ?? (downloadStepsKBps.count - 1))
@@ -625,14 +627,16 @@ struct MobileSettingsSheetView: View {
         }
         .fileImporter(isPresented: $pickingDownloadFolder, allowedContentTypes: [.folder], allowsMultipleSelection: false) { result in
             if case .success(let urls) = result, let url = urls.first {
-                settings.downloadFolderBookmark = StorageManager.shared.createBookmark(for: url)
-                settings.downloadFolderLabel = url.lastPathComponent
+                if !settings.selectStorageFolder(url, forIncomplete: false) {
+                    engine.lastError = CocoaError(.fileReadNoPermission).localizedDescription
+                }
             }
         }
         .fileImporter(isPresented: $pickingIncompleteFolder, allowedContentTypes: [.folder], allowsMultipleSelection: false) { result in
             if case .success(let urls) = result, let url = urls.first {
-                settings.incompleteFolderBookmark = StorageManager.shared.createBookmark(for: url)
-                settings.incompleteFolderLabel = url.lastPathComponent
+                if !settings.selectStorageFolder(url, forIncomplete: true) {
+                    engine.lastError = CocoaError(.fileReadNoPermission).localizedDescription
+                }
             }
         }
     }

@@ -12,6 +12,7 @@ struct TorrentInspectorView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let torrent {
+                let canDeselectFile = engine.inspectedFiles.lazy.filter(\.included).prefix(2).count > 1
                 // Header
                 VStack(alignment: .leading, spacing: 4) {
                     Text(l.inspectorTitle.uppercased())
@@ -37,13 +38,13 @@ struct TorrentInspectorView: View {
 
                 // Files Checklist
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(l.filesHeader(torrent.files.count))
+                    Text(l.filesHeader(engine.inspectedFiles.count))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
 
                     ScrollView {
                         LazyVStack(spacing: 6) {
-                            ForEach(torrent.files) { file in
+                            ForEach(engine.inspectedFiles) { file in
                                 HStack(spacing: 8) {
                                     Button {
                                         engine.setFileIncluded(torrent: torrent, fileId: file.id, included: !file.included)
@@ -52,12 +53,13 @@ struct TorrentInspectorView: View {
                                             .foregroundStyle(file.included ? Color.accentColor : .secondary)
                                     }
                                     .buttonStyle(.plain)
+                                    .disabled(engine.isUpdatingFiles || (file.included && !canDeselectFile))
 
                                     Text(file.name)
                                         .font(.caption)
                                         .lineLimit(1)
                                     Spacer()
-                                    Text(ByteCountFormatter.string(fromByteCount: Int64(file.length), countStyle: .file))
+                                    Text(ByteCountFormatter.string(fromByteCount: Int64(clamping: file.length), countStyle: .file))
                                         .font(.caption2)
                                         .monospacedDigit()
                                         .foregroundStyle(.secondary)
@@ -91,7 +93,7 @@ struct TorrentInspectorView: View {
                         .buttonStyle(.plain)
                     } else {
                         Button {
-                            openFilesApp()
+                            engine.openCompletedFolder(for: torrent)
                         } label: {
                             Text(l.openInFiles)
                                 .font(.subheadline.weight(.semibold))
@@ -135,6 +137,8 @@ struct TorrentInspectorView: View {
                 Spacer()
             }
         }
+        .task(id: torrent?.id) { engine.inspectFiles(for: torrent?.id) }
+        .onDisappear { engine.inspectFiles(for: nil) }
         .padding(16)
         .background(Color(uiColor: .systemBackground))
     }
@@ -167,13 +171,4 @@ struct TorrentInspectorView: View {
         }
     }
 
-    private func openFilesApp() {
-        let dir = StorageManager.shared.resolveDirectory(
-            bookmark: settings.downloadFolderBookmark,
-            fallback: StorageManager.shared.defaultDownloadsDirectory
-        )
-        if let sharedURL = URL(string: "shareddocuments://\(dir.path)") {
-            UIApplication.shared.open(sharedURL)
-        }
-    }
 }

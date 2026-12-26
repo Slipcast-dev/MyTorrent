@@ -5,6 +5,20 @@ All notable changes to **MyTorrent** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-12-27
+
+### Fixed
+- Isolated new torrents in per-task directories and preserved legacy downloads in place.
+- Bound network sessions to the permitted interface and made magnet metadata retrieval cancellable and time-limited.
+- Restored the inspector file list and queued new downloads before starting them.
+- Moved bounded file imports off the main thread, balanced security-scoped folder access, and handled core operation errors.
+- Exported completed payloads to Downloads while preserving their working path for seeding and fast resume.
+- Used explicit Off modes for download scheduling and upload instead of an artificial 1 B/s limit.
+
+### Added
+- GitHub Actions checks for Rust, the iOS Simulator build, and device IPA packaging.
+- Repeatable unsigned IPA packaging with archive validation and SHA-256 output.
+
 ## [2.1] - 2026-12-23
 
 ### Fixed & Improved (iPhone UI)

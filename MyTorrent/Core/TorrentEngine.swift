@@ -37,6 +37,7 @@ private struct RawFile: Decodable {
 
 private struct RawStats: Decodable {
     let state: String?
+    let initializing_paused: Bool?
     let progress_bytes: UInt64?
     let total_bytes: UInt64?
     let finished: Bool?
@@ -75,7 +76,9 @@ private struct RawPeerStats: Decodable {
 final class TorrentEngine: ObservableObject {
     @Published private(set) var torrents: [TorrentItem] = []
     @Published private(set) var isInitialized: Bool = false
-    @Published private(set) var isNetworkBlocked: Bool = false
+    @Published private(set) var isNetworkBlocked: Bool = true
+    @Published private(set) var inspectedFiles: [TorrentFileItem] = []
+    @Published private(set) var isUpdatingFiles = false
     @Published var lastError: String?
     @Published var freeSpaceText: String = "—"
 
@@ -84,6 +87,22 @@ final class TorrentEngine: ObservableObject {
     private let storage = StorageManager.shared
     private let workerQueue = DispatchQueue(label: "com.mytorrent.engine.worker", qos: .userInitiated)
 
+    private let importQueue = DispatchQueue(label: "com.mytorrent.engine.import", qos: .utility)
+    private let exportQueue = DispatchQueue(label: "com.mytorrent.engine.export", qos: .utility)
+    private var sourceBookmarks: [String: Data] = [:]
+    private var sourceScopes: [String: FolderAccess] = [:]
+    private var legacyScope: FolderAccess?
+    private var importsToKeepPaused = Set<String>()
+    private var pendingExports: [String: Data] = [:]
+    private var generation: UInt64 = 0
+    private var currentInterface: String?
+    private var uploadIsDisabled = false
+    private var polling = false
+    private var inspectedId: Int?
+    private var attemptedExports = Set<String>()
+    private var requestedRetries = Set<String>()
+    private var pendingNetworkChanges = Set<Int>()
+    private var exports: [String: Data] = [:]
     private var pollTimer: Timer?
     private var cancellables = Set<AnyCancellable>()
 
@@ -106,8 +125,16 @@ final class TorrentEngine: ObservableObject {
             self.completedHashes = Set(savedCompleted)
         }
 
+        exports = UserDefaults.standard.dictionary(forKey: "mt.exports") as? [String: Data] ?? [:]
+        sourceBookmarks = UserDefaults.standard.dictionary(forKey: "mt.sourceBookmarks") as? [String: Data] ?? [:]
+        for (hash, bookmark) in sourceBookmarks {
+            sourceScopes[hash] = try? storage.resolveDirectory(bookmark: bookmark, fallback: storage.defaultIncompleteDirectory)
+        }
+        if let bookmark = settings.incompleteFolderBookmark {
+            legacyScope = try? storage.resolveDirectory(bookmark: bookmark, fallback: storage.defaultIncompleteDirectory)
+        }
         bindSettingsAndNetwork()
-        initializeCore()
+        startPolling()
     }
 
     deinit {
@@ -119,7 +146,7 @@ final class TorrentEngine: ObservableObject {
     }
 
     var totalUploadSpeedMBps: Double {
-        torrents.reduce(0) { $0 + ($1.status == .downloading ? $1.uploadSpeedMBps : 0) }
+        torrents.reduce(0) { $0 + $1.uploadSpeedMBps }
     }
 
     var activeDownloadCount: Int {
@@ -128,28 +155,37 @@ final class TorrentEngine: ObservableObject {
 
     // MARK: - Lifecycle
 
-    private func initializeCore() {
-        let incompleteDir = storage.resolveDirectory(
-            bookmark: settings.incompleteFolderBookmark,
-            fallback: storage.defaultIncompleteDirectory
-        )
+    private func initializeCore(interface: String?) {
+        generation += 1
+        let generation = generation
+        currentInterface = interface
+        uploadIsDisabled = settings.uploadLimitKBps < 0
+        isNetworkBlocked = interface == nil
+        isInitialized = false
+        pendingNetworkChanges.removeAll()
+        mt_invalidate(generation)
+
+        let incompleteDir = storage.defaultIncompleteDirectory
         let persistDir = storage.persistenceDirectory
         let downBps = limitKBpsToBps(settings.downloadLimitKBps)
         let upBps = limitKBpsToBps(settings.uploadLimitKBps)
+        let uploadDisabled = settings.uploadLimitKBps < 0
 
         workerQueue.async { [weak self] in
             let rawPtr = incompleteDir.path.withCString { defPtr in
                 persistDir.path.withCString { perPtr in
-                    mt_init(defPtr, perPtr, downBps, upBps)
+                    (interface ?? "").withCString { interfacePtr in
+                        mt_init(defPtr, perPtr, interfacePtr, generation, downBps, upBps, uploadDisabled)
+                    }
                 }
             }
             let env: FfiEnvelope<Bool>? = Self.decodeAndFree(rawPtr)
             Task { @MainActor [weak self] in
-                guard let self else { return }
-                if env?.ok == true {
-                    self.isInitialized = true
+                guard let self, self.generation == generation else { return }
+                self.isInitialized = env?.ok == true
+                if self.isInitialized {
                     self.refreshFreeSpace()
-                    self.startPolling()
+                    self.applyRateLimits(downKBps: self.settings.downloadLimitKBps, upKBps: self.settings.uploadLimitKBps)
                     self.pollOnce()
                 } else {
                     self.lastError = env?.error ?? "Engine init failed"
@@ -163,7 +199,16 @@ final class TorrentEngine: ObservableObject {
             .combineLatest(settings.$uploadLimitKBps)
             .dropFirst()
             .sink { [weak self] downKB, upKB in
-                self?.applyRateLimits(downKBps: downKB, upKBps: upKB)
+                guard let self else { return }
+                if self.uploadIsDisabled != (upKB < 0) {
+                    // @Published доставляет новое значение до записи свойства.
+                    Task { @MainActor [weak self] in
+                        guard let self, self.uploadIsDisabled != (self.settings.uploadLimitKBps < 0) else { return }
+                        self.initializeCore(interface: self.currentInterface)
+                    }
+                } else {
+                    self.applyRateLimits(downKBps: downKB, upKBps: upKB)
+                }
             }
             .store(in: &cancellables)
 
@@ -188,12 +233,17 @@ final class TorrentEngine: ObservableObject {
             }
             .store(in: &cancellables)
 
-        networkMonitor.$isWifi
-            .combineLatest(networkMonitor.$isCellular, networkMonitor.$isConnected, settings.$networkMode)
-            .sink { [weak self] _, _, _, _ in
-                self?.evaluateNetworkPolicy()
-            }
+        networkMonitor.$interfaces
+            .combineLatest(settings.$networkMode)
+            .map { interfaces, mode in interfaces.allowed(for: mode) }
+            .removeDuplicates()
+            .sink { [weak self] interface in self?.initializeCore(interface: interface) }
             .store(in: &cancellables)
+
+        settings.$downloadFolderBookmark.dropFirst().sink { [weak self] _ in
+            self?.attemptedExports.removeAll()
+        }
+        .store(in: &cancellables)
     }
 
     private func startPolling() {
@@ -209,82 +259,77 @@ final class TorrentEngine: ObservableObject {
 
     func addMagnet(_ magnet: String) {
         let trimmed = magnet.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-
-        let targetDir = storage.resolveDirectory(
-            bookmark: settings.incompleteFolderBookmark,
-            fallback: storage.defaultIncompleteDirectory
-        )
-        let shouldStartPaused = !settings.autoStartAfterAdd || isNetworkBlocked
-
-        workerQueue.async { [weak self] in
-            let ptr = trimmed.withCString { mPtr in
-                targetDir.path.withCString { oPtr in
-                    mt_add_magnet(mPtr, oPtr, shouldStartPaused)
-                }
-            }
-            let env: FfiEnvelope<RawAddTorrentResponse>? = Self.decodeAndFree(ptr)
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                if env?.ok == true {
-                    if !self.settings.autoStartAfterAdd, let hash = env?.data?.details?.info_hash {
-                        self.manuallyPausedHashes.insert(hash)
-                        self.persistManualFlags()
-                    }
-                    self.pollOnce()
-                } else {
-                    let err = env?.error ?? "Failed to add magnet"
-                    self.lastError = err
-                    if self.settings.notificationsEnabled {
-                        NotificationManager.shared.notifyError(torrentName: "Magnet", error: err, lang: self.settings.language)
-                    }
-                }
-            }
+        guard trimmed.lowercased().hasPrefix("magnet:?"), trimmed.utf8.count <= 16 * 1024 else {
+            lastError = "Invalid magnet link"
+            return
         }
+        guard isInitialized, !isNetworkBlocked else {
+            lastError = L10n(lang: settings.language).networkBlockedBanner
+            return
+        }
+        importTorrent(at: nil, magnet: "magnet:" + trimmed.dropFirst("magnet:".count))
     }
 
     func addTorrentFile(at url: URL) {
-        let accessed = url.startAccessingSecurityScopedResource()
-        let tempCopy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".torrent")
-        do {
-            let data = try Data(contentsOf: url)
-            try data.write(to: tempCopy)
-        } catch {
-            if accessed { url.stopAccessingSecurityScopedResource() }
-            self.lastError = error.localizedDescription
+        importTorrent(at: url, magnet: nil)
+    }
+
+    private func importTorrent(at url: URL?, magnet: String?) {
+        guard isInitialized else {
+            lastError = "The torrent engine is starting"
             return
         }
-        if accessed { url.stopAccessingSecurityScopedResource() }
-
-        let targetDir = storage.resolveDirectory(
-            bookmark: settings.incompleteFolderBookmark,
-            fallback: storage.defaultIncompleteDirectory
-        )
-        let shouldStartPaused = !settings.autoStartAfterAdd || isNetworkBlocked
-
-        workerQueue.async { [weak self] in
-            let ptr = tempCopy.path.withCString { pPtr in
-                targetDir.path.withCString { oPtr in
-                    mt_add_torrent_file(pPtr, oPtr, shouldStartPaused)
+        let bookmark = settings.incompleteFolderBookmark
+        let directory: FolderAccess
+        do {
+            directory = try storage.resolveDirectory(bookmark: bookmark, fallback: storage.defaultIncompleteDirectory)
+        } catch {
+            lastError = error.localizedDescription
+            return
+        }
+        let manualPause = !settings.autoStartAfterAdd
+        let output = storage.newPayloadDirectory(in: directory.url)
+        if manualPause { importsToKeepPaused.insert(output.path) }
+        let sourceGeneration = generation
+        importQueue.async { [weak self, storage] in
+            let result: FfiEnvelope<RawAddTorrentResponse>
+            do {
+                try FileManager.default.createDirectory(at: directory.url, withIntermediateDirectories: true)
+                let pointer: UnsafeMutablePointer<CChar>?
+                if let url {
+                    let temporary = try storage.createImportCopy(from: url)
+                    defer { try? FileManager.default.removeItem(at: temporary) }
+                    pointer = temporary.path.withCString { path in
+                        output.path.withCString { mt_add_torrent_file(path, $0, sourceGeneration) }
+                    }
+                } else if let magnet {
+                    pointer = magnet.withCString { link in
+                        output.path.withCString { mt_add_magnet(link, $0, sourceGeneration) }
+                    }
+                } else {
+                    return
                 }
+                result = Self.decodeAndFree(pointer) ?? FfiEnvelope(ok: false, data: nil, error: "Invalid import response")
+            } catch {
+                result = FfiEnvelope(ok: false, data: nil, error: error.localizedDescription)
             }
-            try? FileManager.default.removeItem(at: tempCopy)
-            let env: FfiEnvelope<RawAddTorrentResponse>? = Self.decodeAndFree(ptr)
+
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                if env?.ok == true {
-                    if !self.settings.autoStartAfterAdd, let hash = env?.data?.details?.info_hash {
-                        self.manuallyPausedHashes.insert(hash)
+                self.importsToKeepPaused.remove(output.path)
+                if result.ok {
+                    if let hash = result.data?.details?.info_hash {
+                        if let bookmark, self.sourceBookmarks[hash] == nil {
+                            self.sourceBookmarks[hash] = bookmark
+                            self.sourceScopes[hash] = directory
+                        }
+                        if manualPause { self.manuallyPausedHashes.insert(hash) }
                         self.persistManualFlags()
                     }
-                    self.pollOnce()
                 } else {
-                    let err = env?.error ?? "Failed to add torrent file"
-                    self.lastError = err
-                    if self.settings.notificationsEnabled {
-                        NotificationManager.shared.notifyError(torrentName: url.lastPathComponent, error: err, lang: self.settings.language)
-                    }
+                    self.lastError = result.error
                 }
+                self.pollOnce()
             }
         }
     }
@@ -293,99 +338,150 @@ final class TorrentEngine: ObservableObject {
         guard item.status != .completed else { return }
         if item.status == .downloading || item.status == .queued {
             manuallyPausedHashes.insert(item.infoHash)
-            persistManualFlags()
-            callPause(id: item.id)
         } else {
             manuallyPausedHashes.remove(item.infoHash)
-            persistManualFlags()
-            if !isNetworkBlocked {
-                callResume(id: item.id)
-            }
+            if item.status == .error { requestedRetries.insert(item.infoHash) }
         }
+        persistManualFlags()
+        pollOnce()
     }
 
     func pauseOrResumeAll() {
-        let hasActive = torrents.contains { $0.status == .downloading || $0.status == .queued }
-        for item in torrents where item.status != .completed {
-            if hasActive {
-                manuallyPausedHashes.insert(item.infoHash)
-                callPause(id: item.id)
+        let unfinished = torrents.filter { $0.status != .completed }
+        let pause = unfinished.contains { $0.status == .downloading || $0.status == .queued }
+        for torrent in unfinished {
+            if pause {
+                manuallyPausedHashes.insert(torrent.infoHash)
             } else {
-                manuallyPausedHashes.remove(item.infoHash)
-                if !isNetworkBlocked {
-                    callResume(id: item.id)
-                }
+                manuallyPausedHashes.remove(torrent.infoHash)
+                if torrent.status == .error { requestedRetries.insert(torrent.infoHash) }
             }
         }
         persistManualFlags()
+        pollOnce()
     }
 
     func deleteTorrent(_ item: TorrentItem, deleteFiles: Bool) {
-        manuallyPausedHashes.remove(item.infoHash)
-        completedHashes.remove(item.infoHash)
-        notifiedErrorHashes.remove(item.infoHash)
-        persistManualFlags()
-
-        workerQueue.async { [weak self] in
-            let ptr = mt_delete(item.id, deleteFiles)
-            let _: FfiEnvelope<Bool>? = Self.decodeAndFree(ptr)
-            Task { @MainActor [weak self] in
-                self?.refreshFreeSpace()
-                self?.pollOnce()
+        guard isInitialized else { return }
+        let original = URL(fileURLWithPath: item.outputFolder, isDirectory: true)
+        guard !deleteFiles || storage.isManagedPayload(original) else {
+            lastError = settings.language == .ru
+                ? "Эта загрузка использует общую папку старой версии. Удалите запись, затем удалите нужные файлы через «Файлы»."
+                : "This download uses a shared folder from an older version. Remove the entry and delete the files in Files."
+            return
+        }
+        let exported: FolderAccess?
+        do {
+            exported = try (exports[item.infoHash] ?? pendingExports[item.infoHash]).flatMap {
+                try storage.resolveDirectory(bookmark: $0.isEmpty ? nil : $0, fallback: storage.defaultDownloadsDirectory)
+            }
+        } catch {
+            if deleteFiles {
+                lastError = error.localizedDescription
+                return
+            }
+            exported = nil
+        }
+        performAction({ mt_delete(item.id, false) }) { [weak self] in
+            guard let self else { return }
+            self.manuallyPausedHashes.remove(item.infoHash)
+            self.notifiedErrorHashes.remove(item.infoHash)
+            self.requestedRetries.remove(item.infoHash)
+            self.completedHashes.remove(item.infoHash)
+            self.attemptedExports.remove(item.infoHash)
+            self.exports.removeValue(forKey: item.infoHash)
+            self.pendingExports.removeValue(forKey: item.infoHash)
+            self.sourceBookmarks.removeValue(forKey: item.infoHash)
+            let sourceAccess = self.sourceScopes.removeValue(forKey: item.infoHash)
+            self.persistManualFlags()
+            guard deleteFiles else { return }
+            self.exportQueue.async { [weak self, storage] in
+                do {
+                    if let exported {
+                        let copy = exported.url.appendingPathComponent(original.lastPathComponent, isDirectory: true)
+                        if copy.standardizedFileURL != original.standardizedFileURL {
+                            try storage.removePayload(at: copy)
+                        }
+                    }
+                    try withExtendedLifetime(sourceAccess) { try storage.removePayload(at: original) }
+                } catch {
+                    let message = error.localizedDescription
+                    Task { @MainActor [weak self] in self?.lastError = message }
+                }
+                Task { @MainActor [weak self] in self?.refreshFreeSpace() }
             }
         }
+    }
+
+    func inspectFiles(for id: Int?) {
+        guard inspectedId != id else { return }
+        inspectedId = id
+        inspectedFiles = []
+        pollOnce()
     }
 
     func setFileIncluded(torrent: TorrentItem, fileId: Int, included: Bool) {
-        var selected = Set(torrent.files.filter { $0.included }.map { $0.id })
-        if included {
-            selected.insert(fileId)
-        } else {
-            selected.remove(fileId)
-        }
+        guard inspectedId == torrent.id, !isUpdatingFiles else { return }
+        var selected = Set(inspectedFiles.filter { $0.included }.map { $0.id })
+        if included { selected.insert(fileId) } else { selected.remove(fileId) }
         guard !selected.isEmpty else { return }
-        let sorted = Array(selected).sorted()
-        guard let jsonData = try? JSONEncoder().encode(sorted),
-              let jsonStr = String(data: jsonData, encoding: .utf8) else { return }
-
-        workerQueue.async { [weak self] in
-            let ptr = jsonStr.withCString { jPtr in
-                mt_set_only_files(torrent.id, jPtr)
-            }
-            let _: FfiEnvelope<Bool>? = Self.decodeAndFree(ptr)
-            Task { @MainActor [weak self] in
-                self?.pollOnce()
-            }
-        }
+        let indices = "[" + selected.sorted().map(String.init).joined(separator: ",") + "]"
+        isUpdatingFiles = true
+        performAction({ indices.withCString { mt_set_only_files(torrent.id, $0) } },
+                      refreshFilesFor: torrent.id) { }
     }
 
     func refreshFreeSpace() {
-        freeSpaceText = storage.formattedFreeSpace()
+        let directory = try? storage.resolveDirectory(
+            bookmark: settings.incompleteFolderBookmark, fallback: storage.defaultIncompleteDirectory
+        )
+        exportQueue.async { [weak self, storage] in
+            let space = directory.map { storage.formattedFreeSpace(at: $0.url) } ?? "—"
+            Task { @MainActor [weak self] in self?.freeSpaceText = space }
+        }
     }
 
     // MARK: - Polling & Policy Enforcement
 
     func pollOnce() {
-        guard isInitialized else { return }
+        guard isInitialized, !polling else { return }
+        polling = true
+        let generation = generation
+        let inspectedId = inspectedId
         workerQueue.async { [weak self] in
-            let ptr = mt_list_torrents()
-            let env: FfiEnvelope<RawTorrentList>? = Self.decodeAndFree(ptr)
-            guard let rawList = env?.data?.torrents else { return }
+            let env: FfiEnvelope<RawTorrentList>? = Self.decodeAndFree(mt_list_torrents())
+            let details: FfiEnvelope<RawTorrentDetails>? = inspectedId.flatMap {
+                Self.decodeAndFree(mt_torrent_details($0))
+            }
             Task { @MainActor [weak self] in
-                self?.processSnapshot(rawList)
+                guard let self else { return }
+                self.polling = false
+                guard self.generation == generation else {
+                    self.pollOnce()
+                    return
+                }
+                if let list = env?.data?.torrents {
+                    self.processSnapshot(list)
+                }
+                if self.inspectedId == inspectedId, !self.isUpdatingFiles {
+                    let files = details?.data.map(Self.mapFiles) ?? []
+                    if self.inspectedFiles != files { self.inspectedFiles = files }
+                }
             }
         }
     }
 
     private func processSnapshot(_ rawList: [RawTorrentDetails]) {
-        let allowedNet = networkMonitor.isAllowed(for: settings.networkMode)
-        isNetworkBlocked = !allowedNet
-
         var mapped: [TorrentItem] = []
         var activeIds: [Int] = []
         var eligibleToStartIds: [Int] = []
+        var pauseIds: [Int] = []
+        var retriesById: [Int: String] = [:]
+        var legacyPaths: [Int: String] = [:]
+        var occupiedLegacyPaths = Set<String>()
+        var seedIds: [Int] = []
 
-        for raw in rawList {
+        for raw in rawList.sorted(by: { ($0.id ?? 0) < ($1.id ?? 0) }) {
             guard let id = raw.id else { continue }
             let stats = raw.stats
             let finished = stats?.finished ?? false
@@ -393,10 +489,24 @@ final class TorrentEngine: ObservableObject {
             let stateStr = stats?.state ?? "paused"
             let name = raw.name ?? raw.info_hash
             let hash = raw.info_hash
+            if let path = raw.output_folder, !path.isEmpty {
+                let url = URL(fileURLWithPath: path, isDirectory: true)
+                if !storage.isManagedPayload(url) {
+                    legacyPaths[id] = url.standardizedFileURL.path
+                }
+            }
+            let legacyPath = legacyPaths[id]
+            let legacyBusy = legacyPath.map(occupiedLegacyPaths.contains) ?? false
+            let pausedByUser = manuallyPausedHashes.contains(hash) || importsToKeepPaused.contains(raw.output_folder ?? "")
 
+            let running = stateStr == "live" || (stateStr == "initializing" && stats?.initializing_paused != true)
             let status: TorrentStatus
             if let errMsg, !errMsg.isEmpty {
                 status = .error
+                if requestedRetries.contains(hash), !pausedByUser, settings.downloadLimitKBps >= 0 {
+                    eligibleToStartIds.append(id)
+                    retriesById[id] = hash
+                }
                 if !notifiedErrorHashes.contains(hash) {
                     notifiedErrorHashes.insert(hash)
                     if settings.notificationsEnabled {
@@ -405,28 +515,32 @@ final class TorrentEngine: ObservableObject {
                 }
             } else if finished {
                 status = .completed
-                handleNewlyCompleted(id: id, hash: hash, name: name, outputFolder: raw.output_folder)
-            } else if stateStr == "live" || stateStr == "initializing" {
-                status = .downloading
-                activeIds.append(id)
+                if running {
+                    if isNetworkBlocked || settings.stopSeedingOnComplete || pausedByUser || legacyBusy {
+                        pauseIds.append(id)
+                    } else if let legacyPath {
+                        occupiedLegacyPaths.insert(legacyPath)
+                    }
+                } else if stateStr == "paused" && !isNetworkBlocked && !settings.stopSeedingOnComplete && !pausedByUser {
+                    seedIds.append(id)
+                }
+                handleNewlyCompleted(hash: hash, name: name, outputFolder: raw.output_folder)
+            } else if running {
+                if isNetworkBlocked || settings.downloadLimitKBps < 0 || pausedByUser || legacyBusy {
+                    pauseIds.append(id)
+                    status = .paused
+                } else {
+                    status = .downloading
+                    activeIds.append(id)
+                    if let legacyPath { occupiedLegacyPaths.insert(legacyPath) }
+                }
             } else {
-                if manuallyPausedHashes.contains(hash) || isNetworkBlocked {
+                if pausedByUser || isNetworkBlocked || settings.downloadLimitKBps < 0 {
                     status = .paused
                 } else {
                     status = .queued
-                    eligibleToStartIds.append(id)
+                    if stateStr == "paused" { eligibleToStartIds.append(id) }
                 }
-            }
-
-            let fileProgress = stats?.file_progress ?? []
-            let files: [TorrentFileItem] = (raw.files ?? []).enumerated().map { idx, rf in
-                TorrentFileItem(
-                    id: idx,
-                    name: rf.name,
-                    length: rf.length,
-                    progressBytes: idx < fileProgress.count ? fileProgress[idx] : 0,
-                    included: rf.included
-                )
             }
 
             let downMB = stats?.live?.download_speed?.mbps ?? 0
@@ -448,90 +562,144 @@ final class TorrentEngine: ObservableObject {
                 seenPeers: seenPeers,
                 etaText: status == .downloading ? eta : "—",
                 outputFolder: raw.output_folder ?? "",
-                errorMessage: errMsg,
-                files: files
+                errorMessage: errMsg
             ))
         }
 
-        torrents = mapped.sorted { $0.id > $1.id }
+        let updated = Array(mapped.reversed())
+        if torrents != updated { torrents = updated }
         updateIdleTimer()
 
-        // Enforce network restriction or concurrency queue
-        if isNetworkBlocked {
-            for id in activeIds {
-                callPause(id: id, refreshAfter: false)
+        let limit = settings.maxConcurrentDownloads
+        if limit > 0 {
+            for id in activeIds.dropFirst(limit) { pauseIds.append(id) }
+        }
+        for id in pauseIds { queueNetworkChange(id: id, resume: false) }
+        guard !isNetworkBlocked else { return }
+        var slots = limit == 0 ? eligibleToStartIds.count : max(0, limit - activeIds.count - pauseIds.count)
+        for id in eligibleToStartIds where slots > 0 {
+            if let path = legacyPaths[id], !occupiedLegacyPaths.insert(path).inserted { continue }
+            if let hash = retriesById[id] { requestedRetries.remove(hash) }
+            queueNetworkChange(id: id, resume: true)
+            slots -= 1
+        }
+        for id in seedIds {
+            if let path = legacyPaths[id], !occupiedLegacyPaths.insert(path).inserted { continue }
+            queueNetworkChange(id: id, resume: true)
+        }
+    }
+
+    private nonisolated static func mapFiles(_ details: RawTorrentDetails) -> [TorrentFileItem] {
+        let progress = details.stats?.file_progress ?? []
+        return (details.files ?? []).enumerated().map { index, file in
+            TorrentFileItem(id: index, name: file.name, length: file.length,
+                            progressBytes: index < progress.count ? progress[index] : 0, included: file.included)
+        }
+    }
+
+    private func handleNewlyCompleted(hash: String, name: String, outputFolder: String?) {
+        guard !completedHashes.contains(hash), !attemptedExports.contains(hash),
+              let outputFolder, !outputFolder.isEmpty else { return }
+        let source = URL(fileURLWithPath: outputFolder, isDirectory: true)
+        guard storage.isManagedPayload(source) else { return }
+        attemptedExports.insert(hash)
+        let bookmark = settings.downloadFolderBookmark
+        let destination: FolderAccess
+        do {
+            destination = try storage.resolveDirectory(bookmark: bookmark, fallback: storage.defaultDownloadsDirectory)
+        } catch {
+            lastError = error.localizedDescription
+            return
+        }
+        pendingExports[hash] = bookmark ?? Data()
+        let sourceAccess = sourceScopes[hash]
+        exportQueue.async { [weak self, storage] in
+            let result = Result {
+                try withExtendedLifetime(sourceAccess) { try storage.exportPayload(from: source, to: destination.url) }
             }
-        } else {
-            let maxC = settings.maxConcurrentDownloads
-            if maxC > 0 && activeIds.count > maxC {
-                for id in activeIds.dropFirst(maxC) {
-                    callPause(id: id, refreshAfter: false)
-                }
-            } else if maxC == 0 || activeIds.count < maxC {
-                let slots = maxC == 0 ? eligibleToStartIds.count : (maxC - activeIds.count)
-                for id in eligibleToStartIds.prefix(slots) {
-                    callResume(id: id, refreshAfter: false)
+            Task { @MainActor [weak self] in
+                guard let self, self.pendingExports.removeValue(forKey: hash) != nil else { return }
+                switch result {
+                case .success:
+                    self.completedHashes.insert(hash)
+                    self.exports[hash] = bookmark ?? Data()
+                    self.persistManualFlags()
+                    if self.settings.notificationsEnabled {
+                        NotificationManager.shared.notifyCompleted(torrentName: name, lang: self.settings.language)
+                    }
+                    self.refreshFreeSpace()
+                case .failure(let error):
+                    self.lastError = error.localizedDescription
                 }
             }
         }
     }
 
-    private func handleNewlyCompleted(id: Int, hash: String, name: String, outputFolder: String?) {
-        guard !completedHashes.contains(hash) else { return }
-        completedHashes.insert(hash)
-        persistManualFlags()
-
-        if settings.stopSeedingOnComplete {
-            callPause(id: id, refreshAfter: false)
-        }
-
-        if let outPath = outputFolder, !outPath.isEmpty {
-            let srcURL = URL(fileURLWithPath: outPath, isDirectory: true)
-            let destURL = storage.resolveDirectory(
-                bookmark: settings.downloadFolderBookmark,
-                fallback: storage.defaultDownloadsDirectory
-            )
-            workerQueue.async { [storage] in
-                storage.moveCompletedPayload(from: srcURL, torrentName: name, to: destURL)
+    func openCompletedFolder(for torrent: TorrentItem) {
+        let original = URL(fileURLWithPath: torrent.outputFolder, isDirectory: true)
+        do {
+            let access = try exports[torrent.infoHash].map {
+                try storage.resolveDirectory(bookmark: $0.isEmpty ? nil : $0, fallback: storage.defaultDownloadsDirectory)
             }
+            let directory = access?.url.appendingPathComponent(original.lastPathComponent, isDirectory: true) ?? original
+            var components = URLComponents()
+            components.scheme = "shareddocuments"
+            components.host = ""
+            components.path = directory.path
+            if let url = components.url {
+                UIApplication.shared.open(url) { [weak self] opened in
+                    withExtendedLifetime(access) { }
+                    if !opened { self?.lastError = CocoaError(.fileReadUnsupportedScheme).localizedDescription }
+                }
+            }
+        } catch {
+            lastError = error.localizedDescription
         }
-
-        if settings.notificationsEnabled {
-            NotificationManager.shared.notifyCompleted(torrentName: name, lang: settings.language)
-        }
-        refreshFreeSpace()
-    }
-
-    private func evaluateNetworkPolicy() {
-        isNetworkBlocked = !networkMonitor.isAllowed(for: settings.networkMode)
-        pollOnce()
     }
 
     private func applyRateLimits(downKBps: Int, upKBps: Int) {
-        let d = limitKBpsToBps(downKBps)
-        let u = limitKBpsToBps(upKBps)
-        workerQueue.async {
-            let ptr = mt_set_rate_limits(d, u)
-            let _: FfiEnvelope<Bool>? = Self.decodeAndFree(ptr)
-        }
+        guard isInitialized else { return }
+        let down = limitKBpsToBps(downKBps)
+        let up = limitKBpsToBps(upKBps)
+        performAction({ mt_set_rate_limits(down, up) }) { }
     }
 
-    private func callPause(id: Int, refreshAfter: Bool = true) {
+    private func queueNetworkChange(id: Int, resume: Bool) {
+        guard pendingNetworkChanges.insert(id).inserted else { return }
+        performAction({ resume ? mt_resume(id) : mt_pause(id) }, refreshSnapshot: false, finished: { [weak self] in
+            self?.pendingNetworkChanges.remove(id)
+        }) { }
+    }
+
+    private func performAction(
+        _ action: @escaping @Sendable () -> UnsafeMutablePointer<CChar>?,
+        refreshFilesFor id: Int? = nil,
+        refreshSnapshot: Bool = true,
+        finished: @escaping @MainActor () -> Void = {},
+        onSuccess: @escaping @MainActor () -> Void
+    ) {
+        let generation = generation
         workerQueue.async { [weak self] in
-            let ptr = mt_pause(id)
-            let _: FfiEnvelope<Bool>? = Self.decodeAndFree(ptr)
-            if refreshAfter {
-                Task { @MainActor [weak self] in self?.pollOnce() }
+            let env: FfiEnvelope<Bool>? = Self.decodeAndFree(action())
+            let details: FfiEnvelope<RawTorrentDetails>? = id.flatMap {
+                Self.decodeAndFree(mt_torrent_details($0))
             }
-        }
-    }
-
-    private func callResume(id: Int, refreshAfter: Bool = true) {
-        workerQueue.async { [weak self] in
-            let ptr = mt_resume(id)
-            let _: FfiEnvelope<Bool>? = Self.decodeAndFree(ptr)
-            if refreshAfter {
-                Task { @MainActor [weak self] in self?.pollOnce() }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if let id {
+                    if self.inspectedId == id, let details = details?.data {
+                        self.inspectedFiles = Self.mapFiles(details)
+                    }
+                    self.isUpdatingFiles = false
+                }
+                guard self.generation == generation else { return }
+                if env?.ok == true {
+                    onSuccess()
+                } else {
+                    self.lastError = env?.error ?? "The torrent operation failed"
+                }
+                finished()
+                if refreshSnapshot { self.pollOnce() }
             }
         }
     }
@@ -543,20 +711,19 @@ final class TorrentEngine: ObservableObject {
     private func persistManualFlags() {
         UserDefaults.standard.set(Array(manuallyPausedHashes), forKey: pausedDefaultsKey)
         UserDefaults.standard.set(Array(completedHashes), forKey: completedDefaultsKey)
+        UserDefaults.standard.set(exports, forKey: "mt.exports")
+        UserDefaults.standard.set(sourceBookmarks, forKey: "mt.sourceBookmarks")
     }
 
-    /// -1 = Off (1 B/s throttle), 0 = Unlimited (0 -> None), >0 = KB/s
     private func limitKBpsToBps(_ kbps: Int) -> UInt32 {
-        if kbps < 0 { return 1 }
-        if kbps == 0 { return 0 }
-        return UInt32(min(UInt64(kbps) * 1_024, UInt64(UInt32.max)))
+        if kbps <= 0 { return 0 }
+        return UInt32(min(kbps, Int(UInt32.max / 1_024))) * 1_024
     }
 
     private nonisolated static func decodeAndFree<T: Decodable>(_ ptr: UnsafeMutablePointer<CChar>?) -> FfiEnvelope<T>? {
         guard let ptr else { return nil }
         defer { mt_free_string(ptr) }
-        let str = String(cString: ptr)
-        guard let data = str.data(using: .utf8) else { return nil }
+        let data = Data(bytes: ptr, count: strlen(ptr))
         return try? JSONDecoder().decode(FfiEnvelope<T>.self, from: data)
     }
 }
