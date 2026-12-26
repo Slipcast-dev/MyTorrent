@@ -133,8 +133,10 @@ pub extern "C" fn mt_invalidate(generation: u64) {
     }
 }
 
+/// # Safety
+/// Ненулевой указатель должен быть результатом вызова mt_* и освобождаться один раз.
 #[no_mangle]
-pub extern "C" fn mt_free_string(ptr: *mut c_char) {
+pub unsafe extern "C" fn mt_free_string(ptr: *mut c_char) {
     if ptr.is_null() {
         return;
     }
@@ -148,7 +150,8 @@ async fn pause_restored_torrents(session: &Session) {
     // настройки ручной паузы пользователя при смене интерфейса не меняются.
     let handles = session.with_torrents(|torrents| {
         torrents
-            .filter_map(|(_, handle)| (!handle.is_paused()).then(|| handle.clone()))
+            .filter(|(_, handle)| !handle.is_paused())
+            .map(|(_, handle)| handle.clone())
             .collect::<Vec<_>>()
     });
     for handle in handles {
@@ -156,8 +159,10 @@ async fn pause_restored_torrents(session: &Session) {
     }
 }
 
+/// # Safety
+/// Каждый ненулевой указатель должен ссылаться на действительную C-строку до возврата.
 #[no_mangle]
-pub extern "C" fn mt_init(
+pub unsafe extern "C" fn mt_init(
     default_dir: *const c_char,
     persistence_dir: *const c_char,
     interface: *const c_char,
@@ -312,8 +317,10 @@ fn add_new_torrent(
     })
 }
 
+/// # Safety
+/// Ненулевые указатели на ссылку и каталог должны ссылаться на C-строки до возврата.
 #[no_mangle]
-pub extern "C" fn mt_add_magnet(
+pub unsafe extern "C" fn mt_add_magnet(
     magnet: *const c_char,
     output_dir: *const c_char,
     generation: u64,
@@ -363,8 +370,10 @@ pub extern "C" fn mt_add_magnet(
     }
 }
 
+/// # Safety
+/// Ненулевые указатели на пути должны ссылаться на C-строки до возврата.
 #[no_mangle]
-pub extern "C" fn mt_add_torrent_file(
+pub unsafe extern "C" fn mt_add_torrent_file(
     path: *const c_char,
     output_dir: *const c_char,
     generation: u64,
@@ -482,8 +491,10 @@ pub extern "C" fn mt_delete(id: usize, delete_files: bool) -> *mut c_char {
     }
 }
 
+/// # Safety
+/// Ненулевой указатель на JSON должен ссылаться на C-строку до возврата.
 #[no_mangle]
-pub extern "C" fn mt_set_only_files(id: usize, indices_json: *const c_char) -> *mut c_char {
+pub unsafe extern "C" fn mt_set_only_files(id: usize, indices_json: *const c_char) -> *mut c_char {
     let raw = match unsafe { cstr_to_string(indices_json) } {
         Some(s) => s,
         None => return err_json("Invalid indices_json"),
@@ -557,7 +568,8 @@ mod tests {
 
     fn json(ptr: *mut c_char) -> Value {
         let serialized = unsafe { cstr_to_string(ptr) }.unwrap();
-        mt_free_string(ptr);
+        // Все указатели в проверках получены из текущего экземпляра FFI.
+        unsafe { mt_free_string(ptr) };
         serde_json::from_str(&serialized).unwrap()
     }
 
@@ -568,15 +580,17 @@ mod tests {
         let download_c = CString::new(download.to_str().unwrap()).unwrap();
         let persist = CString::new(temp.0.join("session").to_str().unwrap()).unwrap();
         mt_invalidate(1);
-        let result = json(mt_init(
-            download_c.as_ptr(),
-            persist.as_ptr(),
-            c"".as_ptr(),
-            1,
-            0,
-            0,
-            true,
-        ));
+        let result = json(unsafe {
+            mt_init(
+                download_c.as_ptr(),
+                persist.as_ptr(),
+                c"".as_ptr(),
+                1,
+                0,
+                0,
+                true,
+            )
+        });
         assert_eq!(result["ok"], true, "{result}");
 
         let metainfo = temp.0.join("test.torrent");
@@ -591,11 +605,7 @@ mod tests {
         let existing_c = CString::new(existing.to_str().unwrap()).unwrap();
 
         assert_eq!(
-            json(mt_add_torrent_file(
-                metainfo_c.as_ptr(),
-                existing_c.as_ptr(),
-                1
-            ))["ok"],
+            json(unsafe { mt_add_torrent_file(metainfo_c.as_ptr(), existing_c.as_ptr(), 1) })["ok"],
             false,
         );
         assert_eq!(
@@ -605,10 +615,10 @@ mod tests {
 
         let unique = CString::new(download.join("unique").to_str().unwrap()).unwrap();
         assert_eq!(
-            json(mt_add_torrent_file(metainfo_c.as_ptr(), unique.as_ptr(), 0))["ok"],
+            json(unsafe { mt_add_torrent_file(metainfo_c.as_ptr(), unique.as_ptr(), 0) })["ok"],
             false,
         );
-        let added = json(mt_add_torrent_file(metainfo_c.as_ptr(), unique.as_ptr(), 1));
+        let added = json(unsafe { mt_add_torrent_file(metainfo_c.as_ptr(), unique.as_ptr(), 1) });
         assert_eq!(added["ok"], true, "{added}");
         let id = added["data"]["id"].as_u64().unwrap() as usize;
         assert_eq!(json(mt_resume(id))["ok"], false);

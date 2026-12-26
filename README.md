@@ -72,7 +72,7 @@
 ### Установка через Xcode (macOS)
 
 1. Склонируйте репозиторий и соберите Rust-ядро (см. ниже).
-2. Откройте `MyTorrent.xcodeproj` в Xcode 15.2+.
+2. Откройте `MyTorrent.xcodeproj` в Xcode 16+.
 3. В **Signing & Capabilities** выберите свой **Team** (Apple ID) и укажите уникальный **Bundle Identifier**.
 4. Подключите iPhone или iPad и нажмите **Run (`⌘R`)**.
 
@@ -91,7 +91,7 @@ cargo test --manifest-path CoreRust/Cargo.toml --locked
 ./Scripts/build_ipa.sh
 ```
 
-`Scripts/build_ipa.sh` создаёт `MyTorrent.ipa` в корне и выводит SHA-256. Для установки через Sideloadly архив нужно подписать своим Apple ID. GitHub Actions проверяет Rust, собирает iOS Simulator и упаковывает тот же IPA для устройства.
+`Scripts/build_ipa.sh` создаёт `MyTorrent.ipa` в корне и выводит SHA-256. Для установки через Sideloadly архив нужно подписать своим Apple ID. GitHub Actions запускает Clippy и тесты Rust, собирает iOS Simulator и упаковывает тот же IPA для устройства.
 
 ---
 

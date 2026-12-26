@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Set up Rust
         run: |
-          rustup toolchain install 1.101.0 --profile minimal --component rustfmt \
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy \
             --target aarch64-apple-ios --target aarch64-apple-ios-sim
           rustup override set 1.101.0
       - name: Check and test sources
@@ -28,6 +28,7 @@ jobs:
           bash -n Scripts/build_core.sh
           bash -n Scripts/build_ipa.sh
           cargo fmt --manifest-path CoreRust/Cargo.toml --check
+          cargo clippy --manifest-path CoreRust/Cargo.toml --locked --tests -- -D warnings
           cargo test --manifest-path CoreRust/Cargo.toml --locked
           plutil -lint MyTorrent/App/Info.plist MyTorrent.xcodeproj/project.pbxproj
       - name: Build the Rust core and the simulator app
