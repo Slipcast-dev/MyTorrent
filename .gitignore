@@ -15,3 +15,6 @@ Icon[[:cntrl:]]
 
 # Local release checksum (published as a separate release asset)
 /SHA256SUMS.txt
+
+# Internal project documentation — local only, never publish
+/Документация/

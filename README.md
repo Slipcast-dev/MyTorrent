@@ -110,7 +110,6 @@ python3 Scripts/audit_dependencies.py
 - `MyTorrent/Core/` — `TorrentEngine`, `AppSettings`, `StorageManager`, `NetworkMonitor`, `NotificationManager`, `Localization`.
 - `MyTorrent/UI/` — `MainHorizontalView` (iPad), `MainMobileView` (iPhone), `TorrentRowView`, `TorrentInspectorView`, `AddTorrentSheet`, `SettingsSheetView`, `BrandLogoView`.
 - `Scripts/build_core.sh` — кросс-компиляция и упаковка `MyTorrentCore.xcframework` с версиями из `Cargo.lock`.
-- [Документация разработчика](Документация/Хэнд-офф.md) — команды проверки и публикации, устройство локального хранилища.
 
 ---
 
