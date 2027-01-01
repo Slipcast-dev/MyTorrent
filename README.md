@@ -12,6 +12,12 @@
   <a href="https://github.com/Slipcast-dev/MyTorrent/releases/latest">
     <img src="https://img.shields.io/github/v/release/Slipcast-dev/MyTorrent?style=for-the-badge&color=10b981&label=Release" alt="Latest Release" />
   </a>
+  <a href="https://github.com/Slipcast-dev/MyTorrent/actions/workflows/ci.yml">
+    <img src="https://github.com/Slipcast-dev/MyTorrent/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" />
+  </a>
+  <a href="https://github.com/Slipcast-dev/MyTorrent/actions/workflows/dependency-audit.yml">
+    <img src="https://github.com/Slipcast-dev/MyTorrent/actions/workflows/dependency-audit.yml/badge.svg?branch=main" alt="Dependency audit" />
+  </a>
   <img src="https://img.shields.io/badge/iOS%20%26%20iPadOS-17.0%2B-0ea5e9?style=for-the-badge&logo=apple&logoColor=white" alt="iOS & iPadOS 17.0+" />
   <a href="LICENSE">
     <img src="https://img.shields.io/github/license/Slipcast-dev/MyTorrent?style=for-the-badge&color=6366f1" alt="MIT License" />
