@@ -31,15 +31,15 @@ char *mt_add_torrent_file(const char *path,
 char *mt_list_torrents(void);
 char *mt_torrent_details(size_t id);
 
-char *mt_pause(size_t id);
+char *mt_pause(size_t id, uint64_t generation);
 
-char *mt_resume(size_t id);
+char *mt_resume(size_t id, uint64_t generation);
 
-char *mt_delete(size_t id, bool delete_files);
+char *mt_forget(size_t id, uint64_t generation);
 
-char *mt_set_only_files(size_t id, const char *indices_json);
+char *mt_set_only_files(size_t id, const char *indices_json, uint64_t generation);
 
-char *mt_set_rate_limits(uint32_t down_bps, uint32_t up_bps);
+char *mt_set_rate_limits(uint32_t down_bps, uint32_t up_bps, uint64_t generation);
 
 #ifdef __cplusplus
 }

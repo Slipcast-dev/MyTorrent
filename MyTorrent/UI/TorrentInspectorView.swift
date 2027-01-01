@@ -53,7 +53,7 @@ struct TorrentInspectorView: View {
                                             .foregroundStyle(file.included ? Color.accentColor : .secondary)
                                     }
                                     .buttonStyle(.plain)
-                                    .disabled(engine.isUpdatingFiles || (file.included && !canDeselectFile))
+                                    .disabled(engine.isUpdatingFiles || engine.exportingHashes.contains(torrent.infoHash) || (file.included && !canDeselectFile))
 
                                     Text(file.name)
                                         .font(.caption)
@@ -95,7 +95,8 @@ struct TorrentInspectorView: View {
                         Button {
                             engine.openCompletedFolder(for: torrent)
                         } label: {
-                            Text(l.openInFiles)
+                            Text(engine.exportingHashes.contains(torrent.infoHash)
+                                 ? l.exporting : (engine.needsExportRetry(torrent) ? l.retryExport : l.openInFiles))
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
@@ -104,6 +105,7 @@ struct TorrentInspectorView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
                         .buttonStyle(.plain)
+                        .disabled(engine.exportingHashes.contains(torrent.infoHash))
                     }
 
                     Button {
@@ -118,12 +120,15 @@ struct TorrentInspectorView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .disabled(engine.exportingHashes.contains(torrent.infoHash))
                     .confirmationDialog(l.deleteConfirmTitle, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
                         Button(l.deleteOnlyList) {
                             engine.deleteTorrent(torrent, deleteFiles: false)
                         }
-                        Button(l.deleteWithFiles, role: .destructive) {
-                            engine.deleteTorrent(torrent, deleteFiles: true)
+                        if engine.canDeleteFiles(torrent) {
+                            Button(l.deleteWithFiles, role: .destructive) {
+                                engine.deleteTorrent(torrent, deleteFiles: true)
+                            }
                         }
                         Button(l.cancel, role: .cancel) {}
                     }

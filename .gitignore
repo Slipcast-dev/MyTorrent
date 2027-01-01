@@ -12,3 +12,6 @@ Frameworks/
 *.dSYM.zip
 *.dSYM
 Icon[[:cntrl:]]
+
+# Local release checksum (published as a separate release asset)
+/SHA256SUMS.txt

@@ -27,6 +27,8 @@ jobs:
         run: |
           bash -n Scripts/build_core.sh
           bash -n Scripts/build_ipa.sh
+          bash -n Scripts/test_storage.sh
+          ./Scripts/test_storage.sh
           cargo fmt --manifest-path CoreRust/Cargo.toml --check
           cargo clippy --manifest-path CoreRust/Cargo.toml --locked --tests -- -D warnings
           cargo test --manifest-path CoreRust/Cargo.toml --locked
@@ -42,5 +44,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: MyTorrent-IPA
-          path: MyTorrent.ipa
+          path: |
+            MyTorrent.ipa
+            SHA256SUMS.txt
           if-no-files-found: error

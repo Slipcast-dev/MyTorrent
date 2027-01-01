@@ -350,10 +350,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb"
 dependencies = [
  "iana-time-zone",
- "js-sys",
  "num-traits",
  "serde",
- "wasm-bindgen",
  "windows-link 0.2.1",
 ]
 
@@ -1444,8 +1442,6 @@ dependencies = [
 [[package]]
 name = "librqbit-core"
 version = "9.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af3d5c9eec46a17b87123cee6280126056590143dd1bda7743681297e27737eb"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1474,16 +1470,14 @@ dependencies = [
 [[package]]
 name = "librqbit-dht"
 version = "9.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "558e74c5bcbb270fc19e1cf0517c26ed132f96c29b43b41f5ec5ce22470393a3"
 dependencies = [
  "anyhow",
  "backon",
  "bytes",
- "chrono",
  "dashmap",
  "futures",
  "indexmap 2.15.0",
+ "jiff 1.1.1",
  "leaky-bucket",
  "librqbit-bencode",
  "librqbit-buffers",
@@ -1754,10 +1748,13 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "mytorrent_core"
-version = "0.1.0"
+version = "2.2.0"
 dependencies = [
+ "jiff 1.1.1",
  "librqbit",
+ "librqbit-core",
  "once_cell",
+ "ringbuf",
  "serde",
  "serde_json",
  "tokio",
@@ -2307,8 +2304,6 @@ dependencies = [
 [[package]]
 name = "ringbuf"
 version = "0.4.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe47b720588c8702e34b5979cb3271a8b1842c7cb6f57408efa70c779363488c"
 dependencies = [
  "crossbeam-utils",
  "portable-atomic",

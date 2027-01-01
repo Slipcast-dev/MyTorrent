@@ -45,6 +45,10 @@ struct L10n {
     var pause: String { isRu ? "Пауза" : "Pause" }
     var resume: String { isRu ? "Продолжить" : "Resume" }
     var openInFiles: String { isRu ? "Открыть в «Файлах»" : "Open in Files" }
+    var exporting: String { isRu ? "Сохранение…" : "Exporting…" }
+    var retryExport: String { isRu ? "Повторить сохранение" : "Retry export" }
+    func pendingImports(_ count: Int) -> String { isRu ? "Добавление: \(count)" : "Importing / waiting: \(count)" }
+    var clearImportQueue: String { isRu ? "Очистить очередь" : "Clear waiting" }
     var delete: String { isRu ? "Удалить" : "Delete" }
     var deleteConfirmTitle: String { isRu ? "Удалить торрент?" : "Delete Torrent?" }
     var deleteOnlyList: String { isRu ? "Только из списка" : "Remove from list only" }

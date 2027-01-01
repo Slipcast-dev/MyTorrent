@@ -1,6 +1,6 @@
 [package]
 name = "mytorrent_core"
-version = "0.1.0"
+version = "2.2.0"
 edition = "2021"
 
 [lib]
@@ -14,6 +14,11 @@ tokio-util = "0.7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 once_cell = "1"
+librqbit-core = { version = "=9.1.0", default-features = false }
+
+[dev-dependencies]
+ringbuf = "=0.4.8"
+jiff = { version = "=1.1.1", default-features = false, features = ["std", "serde"] }
 
 [profile.release]
 opt-level = "z"
@@ -23,3 +28,7 @@ strip = "symbols"
 
 [patch.crates-io]
 librqbit-dualstack-sockets = { path = "vendor/librqbit-dualstack-sockets" }
+
+librqbit-core = { path = "vendor/librqbit-core" }
+librqbit-dht = { path = "vendor/librqbit-dht" }
+ringbuf = { path = "vendor/ringbuf" }

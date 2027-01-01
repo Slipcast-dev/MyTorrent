@@ -5,6 +5,26 @@ All notable changes to **MyTorrent** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2] - 2027-01-01
+
+### Security
+- Bounded magnet file-selection expansion, metainfo lengths, piece hash counts and file counts; rejected numeric overflow and unsupported paths before initialization.
+- Protected the Rust FFI from panic and tagged mutation calls with a session generation.
+- Backported the ringbuf panic-safety fix for RUSTSEC-2026-0293, preserving the byte-buffer fast path.
+- Replaced the active DHT chrono dependency with Jiff timestamps while preserving RFC3339 storage compatibility.
+
+### Fixed
+- Completed selected files are exported to a fresh, verified directory; collisions no longer report false success.
+- Ownership receipts limit deletion to known files; existing unrelated files and legacy unowned downloads remain untouched.
+- Export failure can be retried, and changed file selections produce a new immutable export without overwriting previous copies.
+- External imports require confirmation and wait for initialization or permitted network in a bounded queue instead of being dropped.
+- Added free-space preflight for export and clear import/export status for iPhone and iPad.
+
+### Added
+- Regression checks for malformed metadata, dependency panic-safety, old DHT timestamps, export collisions, safe deletion, failed exports and selection changes.
+- SHA256SUMS.txt beside the device IPA, an OSV dependency audit and Swift storage tests in CI.
+- Device-only Rust framework build option for local Intel compilation.
+
 ## [2.1.1] - 2026-12-27
 
 ### Fixed

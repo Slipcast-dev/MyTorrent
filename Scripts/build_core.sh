@@ -9,20 +9,21 @@ export IPHONEOS_DEPLOYMENT_TARGET=17.0
 echo "Building mytorrent_core for aarch64-apple-ios..."
 cargo build --locked --release --target aarch64-apple-ios
 
-echo "Building mytorrent_core for aarch64-apple-ios-sim..."
-cargo build --locked --release --target aarch64-apple-ios-sim
+if [[ "${1:-}" != "--device-only" ]]; then
+  echo "Building mytorrent_core for aarch64-apple-ios-sim..."
+  cargo build --locked --release --target aarch64-apple-ios-sim
+fi
 
 mkdir -p "$ROOT_DIR/Frameworks"
 framework="$ROOT_DIR/Frameworks/MyTorrentCore.xcframework"
 staging="$(mktemp -d "$ROOT_DIR/Frameworks/.stage.XXXXXX")"
 trap 'rm -rf -- "$staging"' EXIT
 
-xcodebuild -create-xcframework \
-  -library target/aarch64-apple-ios/release/libmytorrent_core.a \
-  -headers include \
-  -library target/aarch64-apple-ios-sim/release/libmytorrent_core.a \
-  -headers include \
-  -output "$staging/MyTorrentCore.xcframework"
+args=(-library target/aarch64-apple-ios/release/libmytorrent_core.a -headers include)
+if [[ "${1:-}" != "--device-only" ]]; then
+  args+=(-library target/aarch64-apple-ios-sim/release/libmytorrent_core.a -headers include)
+fi
+xcodebuild -create-xcframework "${args[@]}" -output "$staging/MyTorrentCore.xcframework"
 
 if [[ -e "$framework" ]]; then
   mv "$framework" "$staging/previous"

@@ -39,6 +39,18 @@ struct MainMobileView: View {
             mobileHeader
             Divider()
 
+            if engine.pendingImportCount > 0 {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(l.pendingImports(engine.pendingImportCount)).font(.caption)
+                    Spacer()
+                    Button(l.clearImportQueue) { engine.cancelWaitingImports() }
+                        .font(.caption)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+            }
+
             if engine.isNetworkBlocked {
                 HStack(spacing: 6) {
                     Image(systemName: "wifi.exclamationmark")
@@ -117,7 +129,6 @@ struct MainMobileView: View {
         .sheet(isPresented: $showSettingsSheet) {
             MobileSettingsSheetView()
                 .environmentObject(settings)
-                .environmentObject(engine)
                 .environmentObject(engine)
                 .preferredColorScheme(settings.theme.colorScheme)
         }

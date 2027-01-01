@@ -39,6 +39,18 @@ struct MainHorizontalView: View {
             topAppBar
             Divider()
 
+            if engine.pendingImportCount > 0 {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(l.pendingImports(engine.pendingImportCount)).font(.caption)
+                    Spacer()
+                    Button(l.clearImportQueue) { engine.cancelWaitingImports() }
+                        .font(.caption)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+            }
+
             if engine.isNetworkBlocked {
                 HStack(spacing: 8) {
                     Image(systemName: "wifi.exclamationmark")
@@ -56,10 +68,10 @@ struct MainHorizontalView: View {
             GeometryReader { geo in
                 HStack(spacing: 0) {
                     torrentListColumn
-                        .frame(width: geo.size.width * 0.58)
+                        .frame(width: max(0, geo.size.width - 1) * 0.58)
                     Divider()
                     TorrentInspectorView(torrent: selectedTorrent)
-                        .frame(width: geo.size.width * 0.42)
+                        .frame(width: max(0, geo.size.width - 1) * 0.42)
                 }
             }
 
